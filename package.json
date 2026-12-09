@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db.ts migrate",
-    "db:seed": "tsx --env-file-if-exists=.env.local scripts/db.ts seed"
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/db.ts seed",
+    "db:app-role": "tsx --env-file-if-exists=.env.local scripts/create-app-role.ts --write-env"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
