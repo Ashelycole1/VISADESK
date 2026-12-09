@@ -7,5 +7,5 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: { command: "npm run build && npx next start -p 3100", url: "http://localhost:3100/sign-in", timeout: 240000, reuseExistingServer: false },
+  webServer: { command: "npm run build && npx next start -p 3100", url: "http://localhost:3100/", timeout: 240000, reuseExistingServer: false },
 });
