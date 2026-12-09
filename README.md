@@ -24,7 +24,7 @@ Students upload their documents from their phone and always know their next step
 [![Playwright](https://img.shields.io/badge/e2e-Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white)](https://playwright.dev)
 [![Vercel](https://img.shields.io/badge/hosted%20on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com)
 
-[Overview](#overview) · [Features](#features) · [Use cases](#use-cases) · [Data flow](#data-flow-diagrams) · [Architecture](#architecture) · [SDLC](#software-development-life-cycle) · [Getting started](#getting-started) · [Structure](#project-structure) · [Roadmap](#roadmap)
+[Overview](#overview) · [Features](#features) · [Use cases](#use-cases) · [Data flow](#data-flow-diagrams) · [Architecture](#architecture) · [SDLC](#software-development-life-cycle) · [Getting started](#getting-started) · [Deployment](#deployment) · [Structure](#project-structure) · [Roadmap](#roadmap)
 
 </div>
 
@@ -446,6 +446,45 @@ See [`.env.example`](.env.example). The groups are:
 - **Cron:** `CRON_SECRET`.
 
 </details>
+
+---
+
+## Deployment
+
+The app runs on **Vercel in Frankfurt (`fra1`)**, next to the Neon database in `aws-eu-central-1`. [`vercel.json`](vercel.json) pins the region, and [`.vercelignore`](.vercelignore) keeps docs and tests out of the upload.
+
+```mermaid
+flowchart LR
+    B["Feature branch"] -- push --> PR["Pull request"]
+    PR -- "Vercel preview<br>+ Neon branch" --> PV["Preview URL"]
+    PR -- merge --> M["main"]
+    M -- "Vercel production" --> P["visa desk (fra1)"]
+```
+
+<details>
+<summary><b>First deployment, step by step</b></summary>
+
+1. Import the GitHub repository in Vercel. The framework (Next.js) and the build command are read from `vercel.json`.
+2. Under **Integrations**, add **Neon** and link the Visa Desk project. Vercel then gets `DATABASE_URL` for production and a separate database branch for every preview.
+3. Under **Settings → Environment Variables**, add the rest from [`.env.example`](.env.example):
+
+   | Variable | Production | Preview |
+   |---|---|---|
+   | `DATABASE_URL`, `DATABASE_URL_OWNER` | Neon integration | Neon integration (per branch) |
+   | `NEON_AUTH_BASE_URL` | from `neon env pull` | from the preview branch |
+   | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | from `neon env pull` | from the preview branch |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Resend SMTP key | same, or leave empty to log emails only |
+   | `MAIL_FROM`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP` | `Visa Updates <visaupdates@…>`, `dos@cavendish.ac.ug`, `100` | same |
+   | `CRON_SECRET` | a long random string | a different one |
+
+4. Run the migrations against production once: `DATABASE_URL_OWNER=… npm run db:migrate && npm run db:seed`.
+5. In Neon Auth, add the production URL to the trusted domains and set the Google OAuth redirect to `https://<your-domain>/api/auth/callback/google`.
+6. Deploy. The daily reminder job (06:00 Kampala) is added to `vercel.json` in Phase 2.
+
+</details>
+
+> [!WARNING]
+> Never paste secrets into `vercel.json` or commit `.env.local`. Every secret belongs in Vercel's environment settings.
 
 ---
 
