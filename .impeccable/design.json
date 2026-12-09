@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T22:51:34.921357Z",
+  "title": "Design System: Cavendish Visa Desk",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Cavendish Navy",
+        "tonalRamp": [
+          "#0B1226",
+          "#121E38",
+          "#1A2C55",
+          "#213769",
+          "#3A5086",
+          "#6E80AA",
+          "#B4BFD8",
+          "#F3F5FA"
+        ]
+      },
+      "silver": {
+        "role": "secondary",
+        "displayName": "Crest Silver",
+        "tonalRamp": [
+          "#3A3B3D",
+          "#58595B",
+          "#808285",
+          "#A3A5A8",
+          "#BCBEC0",
+          "#D1D3D4",
+          "#E6E7E8",
+          "#F4F4F5"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "red": {
+        "role": "status",
+        "displayName": "Overstay red"
+      },
+      "amber": {
+        "role": "status",
+        "displayName": "Watch amber"
+      },
+      "green": {
+        "role": "status",
+        "displayName": "Valid green"
+      },
+      "blue": {
+        "role": "status",
+        "displayName": "Review blue"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Greeting",
+        "purpose": "Overview greeting only."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Big numbers in the urgent box and reports."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All staff UI text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 12px 32px -8px rgba(15,24,48,.18), 0 2px 6px rgba(15,24,48,.06)",
+        "purpose": "Side panel, command palette, toasts only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Panels, sheets, sidebar collapse (250-280ms)."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Hover and colour changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1180px"
+      },
+      {
+        "name": "rail",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary-lg",
+      "description": "The one obvious action on a screen.",
+      "html": "<button class=\"ds-btn\">Send 11 reminders</button>",
+      "css": ".ds-btn{height:44px;padding:0 18px;border-radius:8px;border:1px solid #213769;background:#213769;color:#fff;font:500 15px Roboto,system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn:hover{background:#1A2C55}.ds-btn:focus-visible{outline:2px solid #3E63C7;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action beside a primary.",
+      "html": "<button class=\"ds-btn2\">December report</button>",
+      "css": ".ds-btn2{height:38px;padding:0 14px;border-radius:8px;border:1px solid #D3D8E3;background:#fff;color:#0F1830;font:500 14px Roboto,system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn2:hover{background:#F3F5FA}.ds-btn2:focus-visible{outline:2px solid #3E63C7;outline-offset:2px}"
+    },
+    {
+      "name": "Status tags",
+      "kind": "chip",
+      "refersTo": "tag-urgent",
+      "description": "Pass and document state, always words plus colour.",
+      "html": "<span class=\"ds-tag r\"><i></i>Overstaying 17 days</span> <span class=\"ds-tag a\"><i></i>23 days left</span> <span class=\"ds-tag g\"><i></i>Approved</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font:500 12px Roboto,system-ui,sans-serif}.ds-tag i{width:6px;height:6px;border-radius:50%;background:currentColor}.r{color:#B42318;background:#FEF0EE}.a{color:#93370D;background:#FFF6E6}.a i{background:#DC6803}.g{color:#067647;background:#ECFDF3}"
+    },
+    {
+      "name": "Search input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Queue search and form fields.",
+      "html": "<input class=\"ds-in\" placeholder=\"Name, number or country\">",
+      "css": ".ds-in{height:38px;width:260px;border:1px solid #D3D8E3;border-radius:8px;padding:0 12px;font:400 14px Roboto,system-ui,sans-serif}.ds-in:focus{outline:2px solid #3E63C7;outline-offset:-1px;border-color:transparent}"
+    },
+    {
+      "name": "Sidebar",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Navy shell with crest; active item is a white pill.",
+      "html": "<nav class=\"ds-side\"><a class=\"on\">Overview</a><a>Triage queue <b>23</b></a><a>Reports</a></nav>",
+      "css": ".ds-side{background:#213769;padding:14px;width:220px;display:grid;gap:2px;border-radius:8px}.ds-side a{display:flex;align-items:center;height:40px;padding:0 10px;border-radius:8px;color:#D1D3D4;font:400 14px Roboto,system-ui,sans-serif;cursor:pointer}.ds-side a:hover{background:rgba(255,255,255,.07);color:#fff}.ds-side a.on{background:#fff;color:#213769;font-weight:500}.ds-side b{margin-left:auto;font-size:12px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}"
+    },
+    {
+      "name": "Urgent section",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "One section of the overview's urgent box.",
+      "html": "<button class=\"ds-u\"><span class=\"l\"><i></i>Overstaying</span><span class=\"n\">14</span><span class=\"w\">USD 3,120 owed, growing USD 280 a day</span><span class=\"g\">See who</span></button>",
+      "css": ".ds-u{display:flex;flex-direction:column;gap:2px;text-align:left;width:260px;padding:18px 20px 16px;border:1px solid #E6E9F0;border-radius:12px;background:#FEF0EE;cursor:pointer;font-family:Roboto,system-ui,sans-serif}.ds-u .l{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#38415A}.ds-u .l i{width:8px;height:8px;border-radius:50%;background:#B42318}.ds-u .n{font:700 34px/42px Montserrat,system-ui,sans-serif;color:#B42318}.ds-u .w{font-size:13px;color:#7A271A}.ds-u .g{margin-top:12px;font-size:13px;font-weight:500;color:#B42318}"
+    }
+  ],
+  "narrative": {
+    "northStar": "One sentence, one button, unmistakably Cavendish",
+    "overview": "An operating tool for non-technical university staff and students. Stripe/Notion polish, mobile-money directness, Cavendish navy, white and crest. No themed metaphors.",
+    "keyCharacteristics": [
+      "White surfaces, navy shell",
+      "Status colour only for meaning",
+      "Plain sentence-case actions",
+      "Act from the list via side panel"
+    ],
+    "rules": [
+      {
+        "name": "Crest on navy",
+        "body": "The silver crest appears only on navy surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "Numbers are doors",
+        "body": "Every count opens the list behind it.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Open each screen with a status sentence and one action",
+      "Show consequences in USD or days"
+    ],
+    "donts": [
+      "Themed metaphors",
+      "Grey canvas",
+      "Colour-only status",
+      "Eyebrow labels"
+    ]
+  }
+}
