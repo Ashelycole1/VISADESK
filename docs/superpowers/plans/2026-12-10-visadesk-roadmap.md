@@ -1,6 +1,6 @@
 # Cavendish Visa Desk: Build Roadmap
 
-**Specs:** `docs/PRD.md` (v1.1: what), `docs/TECHNICAL-DESIGN.md` (v1.1: how), `DESIGN.md` (visual system), `prototype/index.html` (clickable reference). Where the docs differ on the look, `DESIGN.md` and the prototype win: no pass card, no expiry runway bar. The overview is greeting + urgent box + "Needs you today".
+**Specs:** `docs/PRD.md` (v1.1: what), `docs/TECHNICAL-DESIGN.md` (v1.1: how), `docs/DESIGN.md` (visual system), `docs/prototype/index.html` (clickable reference). Where the docs differ on the look, `docs/DESIGN.md` and the prototype win: no pass card, no expiry runway bar. The overview is greeting + urgent box + "Needs you today".
 
 The MVP (PRD section 9, about 5 weeks) is split into six plans. Each one ends with working, tested software and is written in full only when the previous one is merged, so later plans can use the real interfaces.
 

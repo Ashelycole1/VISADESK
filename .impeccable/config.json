@@ -7,7 +7,7 @@
         "rule": "gray-on-color",
         "value": "*",
         "files": [
-          "prototype/index.html"
+          "docs/prototype/index.html"
         ],
         "createdAt": "2026-12-09T21:34:41.611Z",
         "reason": "Claude: Cavendish crest silver (#BCBEC0/#D1D3D4) on brand navy #213769 is the university's own pairing; measured 6.2:1 and 7.7:1 (WCAG AA)"
@@ -16,7 +16,7 @@
         "rule": "dark-glow",
         "value": "*",
         "files": [
-          "prototype/index.html"
+          "docs/prototype/index.html"
         ],
         "createdAt": "2026-12-09T21:34:41.974Z",
         "reason": "Claude: offset navy elevation shadow on pass card and 3px inset active-indicator bars, not zero-offset chromatic halos"
@@ -37,7 +37,7 @@
         "rule": "cramped-padding",
         "value": "*",
         "files": [
-          "prototype/index.html"
+          "docs/prototype/index.html"
         ],
         "createdAt": "2026-12-09T21:40:49.026Z",
         "reason": "Claude: L291 is the mock phone bezel (.phone 10px border); the screen content is meant to meet the device edge and the header has 16px inner padding"

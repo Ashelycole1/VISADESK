@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 15 (App Router, TypeScript, strict), Tailwind CSS v4, Drizzle ORM + `@neondatabase/serverless`, `@neon/auth`, Neon CLI (`neon.ts`), Vitest + Testing Library + `@electric-sql/pglite`, Playwright, `world-countries`, `i18n-iso-countries`.
 
-**Spec:** `docs/PRD.md` v1.1, `docs/TECHNICAL-DESIGN.md` v1.1 (sections 2–4, 6, 6.1, 7, 12–14), `DESIGN.md`, `prototype/index.html`. Roadmap: `docs/superpowers/plans/2026-12-10-visadesk-roadmap.md`.
+**Spec:** `docs/PRD.md` v1.1, `docs/TECHNICAL-DESIGN.md` v1.1 (sections 2–4, 6, 6.1, 7, 12–14), `docs/DESIGN.md`, `docs/prototype/index.html`. Roadmap: `docs/superpowers/plans/2026-12-10-visadesk-roadmap.md`.
 
 ## Global Constraints
 
@@ -19,7 +19,7 @@
 - Roles: `student`, `officer`, `admin`, `auditor`. Staff accounts are never self-created; `admin` is the system admin (and the Dean), who adds staff, sets roles and helps students whose sign-in or registration failed.
 - The university uses Google Workspace for students and staff (confirmed 10 Dec 2026): "Continue with Google" is the main sign-in, and the email code is the backup. The domain check applies to both.
 - Allowed sign-in domains (setting `allowed_domains`): default `["cavendish.ac.ug"]`; subdomains of a listed domain are allowed.
-- Colours, type, radii and copy rules come from `DESIGN.md` frontmatter. White surfaces, navy `#213769` shell, Montserrat 700 headings, Roboto body, tabular figures, sentence case, crest on navy only, no emoji icons (Lucide SVG).
+- Colours, type, radii and copy rules come from `docs/DESIGN.md` frontmatter. White surfaces, navy `#213769` shell, Montserrat 700 headings, Roboto body, tabular figures, sentence case, crest on navy only, no emoji icons (Lucide SVG).
 - Text contrast ≥ 4.5:1, visible 2px focus ring `#3E63C7`, status always shown in words as well as colour (WCAG 2.2 AA).
 - Dates in tables `DD/MM/YYYY`, in prose `10 Dec 2026`. Money `USD 3,120`.
 - Never write passport numbers, image bytes or tokens into logs or the audit `meta`.
@@ -37,53 +37,57 @@
 
 ## File Structure
 
+Layered layout: dependencies point downward only (`app` → `components` → `server` → `domain` / `db`). `domain` imports nothing from the other layers.
+
 ```
-neon.ts                         Neon services: auth + private "documents" bucket
-.env.example                    every variable name, no values
-vitest.config.ts  playwright.config.ts
-app/
-  layout.tsx  globals.css       fonts, Cavendish tokens (from DESIGN.md)
-  page.tsx                      redirects by role
-  sign-in/page.tsx              email-code sign-in
-  api/auth/[...path]/route.ts   Neon Auth handler
-  staff/layout.tsx              staff shell (requireRole officer|admin|auditor)
-  staff/page.tsx                placeholder overview
-  student/layout.tsx            student shell (requireRole student)
-  student/page.tsx              placeholder home
-components/
-  shell/Sidebar.tsx  TopBar.tsx  StudentHeader.tsx  TabBar.tsx
-  status/StatusTag.tsx
-lib/
-  status/rules.ts               pure pass rules
-  db/migrations/0001_init.sql   schema, view, triggers
-  db/migrate.ts                 applies migrations in order
-  db/schema.ts                  Drizzle table definitions (typed queries only)
-  db/client.ts                  Neon connection
-  db/seed.ts                    countries, document types, settings
-  auth/domains.ts               isAllowedEmail()
-  auth/session.ts               getSession(), requireUser(), requireRole()
-  auth/route.ts                 homeFor(), canAccess()
-  audit/audit.ts                audit()
-public/brand/                   cuu-logo.svg, cuu-crest.svg (copied from prototype/assets)
-scripts/create-staff.ts         admin creates a staff account (no Settings UI until Phase 2)
-tests/                          mirrors lib/ and components/
-tests/db/harness.ts             fresh PGlite database with migrations applied
+src/
+  app/                          PRESENTATION: routes (no business rules here)
+    layout.tsx  globals.css     fonts, Cavendish tokens (from docs/DESIGN.md)
+    page.tsx                    redirects by role
+    sign-in/page.tsx            Google and email-code sign-in
+    api/auth/[...path]/route.ts Neon Auth handler
+    staff/layout.tsx  page.tsx  staff shell (requireRole officer|admin|auditor)
+    staff/admin/                people and roles, sign-in problems (Task 9)
+    student/layout.tsx page.tsx student shell (requireRole student)
+  components/                   PRESENTATION: UI building blocks
+    shell/Sidebar.tsx TopBar.tsx StudentHeader.tsx TabBar.tsx
+    status/StatusTag.tsx
+  server/                       APPLICATION: use cases with side effects
+    auth/domains.ts             isAllowedEmail()
+    auth/session.ts             getSession(), resolveAppUser(), requireUser(), requireRole()
+    auth/route.ts               homeFor(), canAccess()
+    audit/audit.ts              audit()
+    admin/staff.ts              createStaff(), setRole(), setActive(), verifyStudent(), signInProblems()
+  domain/                       DOMAIN: pure rules, no I/O
+    status/rules.ts             kampalaToday(), daysBetween(), passStatus(), validityLabel()
+  db/                           DATA: schema and access
+    migrations/0001_init.sql    schema, view, triggers
+    migrate.ts  schema.ts  client.ts  seed.ts
+  proxy.ts                      sends anonymous users to /sign-in (Next 16 "proxy", formerly middleware)
+public/brand/                   cuu-logo.svg, cuu-crest.svg
+scripts/                        db.ts (migrate, seed), create-staff.ts
+tests/                          mirrors src/: domain/, db/, server/, components/, e2e/
+  db/harness.ts                 fresh PGlite database with migrations applied
+docs/                           PRD, technical design, DESIGN.md, PRODUCT.md, prototype, plans
+neon.ts  .env.example  vitest.config.ts  playwright.config.ts
 ```
+
+Tests live under `tests/<layer>/...`: `tests/domain/status/rules.test.ts`, `tests/db/...`, `tests/server/auth/...`, `tests/server/audit/...`, `tests/server/admin/...`, `tests/components/...`.
 
 ---
 
 ### Task 1: Scaffold the app with Cavendish tokens
 
 **Files:**
-- Create: `package.json`, `tsconfig.json`, `next.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `app/layout.tsx`, `app/globals.css`, `app/page.tsx`, `.env.example`, `.gitignore`
-- Create: `public/brand/cuu-logo.svg`, `public/brand/cuu-crest.svg` (copy from `prototype/assets/`)
+- Create: `package.json`, `tsconfig.json`, `next.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`, `.env.example`, `.gitignore`
+- Create: `public/brand/cuu-logo.svg`, `public/brand/cuu-crest.svg` (copy from `docs/prototype/assets/`)
 - Test: `tests/e2e/smoke.spec.ts`
 
 **Interfaces:**
-- Produces: CSS custom properties on `:root`, named exactly as the `DESIGN.md` colour keys (`--navy`, `--navy-hover`, `--navy-deep`, `--navy-50`, `--navy-100`, `--silver`, `--silver-pale`, `--surface`, `--ink`, `--ink-2`, `--muted`, `--line`, `--line-2`, `--focus`, `--red`, `--red-bg`, `--amber`, `--amber-dot`, `--amber-bg`, `--green`, `--green-bg`, `--blue`, `--blue-bg`, `--grey`, `--grey-bg`), exposed to Tailwind via `@theme` as `bg-navy`, `text-ink` and so on. Fonts are on `--font-display` (Montserrat) and `--font-body` (Roboto).
+- Produces: CSS custom properties on `:root`, named exactly as the `docs/DESIGN.md` colour keys (`--navy`, `--navy-hover`, `--navy-deep`, `--navy-50`, `--navy-100`, `--silver`, `--silver-pale`, `--surface`, `--ink`, `--ink-2`, `--muted`, `--line`, `--line-2`, `--focus`, `--red`, `--red-bg`, `--amber`, `--amber-dot`, `--amber-bg`, `--green`, `--green-bg`, `--blue`, `--blue-bg`, `--grey`, `--grey-bg`), exposed to Tailwind via `@theme` as `bg-navy`, `text-ink` and so on. Fonts are on `--font-display` (Montserrat) and `--font-body` (Roboto).
 - Produces npm scripts: `dev`, `build`, `test` (vitest run), `test:e2e` (playwright), `db:migrate`, `db:seed`, `lint`, `typecheck`.
 
-- [ ] **Step 1:** Run `npx create-next-app@latest . --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*" --use-npm` in the repo root. It must not touch `docs/PRD.md`, `DESIGN.md`, `docs/TECHNICAL-DESIGN.md`, `docs/brand-ui.md`, `PRODUCT.md`, `prototype/` or `.impeccable/`. Run `git status` afterwards to confirm only new files appear.
+- [ ] **Step 1:** Run `npx create-next-app@latest . --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*" --use-npm` in the repo root. It must not touch `docs/PRD.md`, `docs/DESIGN.md`, `docs/TECHNICAL-DESIGN.md`, `docs/brand-ui.md`, `docs/PRODUCT.md`, `docs/prototype/` or `.impeccable/`. Run `git status` afterwards to confirm only new files appear.
 - [ ] **Step 2:** Install the test tooling: `npm i -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @playwright/test @electric-sql/pglite tsx`, then `npx playwright install chromium`.
 - [ ] **Step 3: Write the failing smoke test** in `tests/e2e/smoke.spec.ts`:
 
@@ -99,9 +103,9 @@ test("sign-in page is branded and accessible", async ({ page }) => {
 
 - [ ] **Step 4:** Run `npm run test:e2e`. Expected: FAIL (no `/sign-in` route).
 - [ ] **Step 5:** Fill in the app files:
-  - `app/globals.css`: every `DESIGN.md` colour token as `--name` on `:root`, plus `font-feature-settings: "tnum" 1` on `body`, a `::selection` colour of `--navy-100`, and a `:focus-visible` outline of `2px solid var(--focus)` with a 2px offset.
-  - `app/layout.tsx`: `next/font/google` with `Montserrat({ weight: "700", variable: "--font-display", display: "swap" })` and `Roboto({ weight: ["400","500","700"], variable: "--font-body", display: "swap" })`; `lang="en-UG"`.
-  - `app/sign-in/page.tsx`: a static page whose `<aside data-testid="brand-panel">` is `bg-navy` and shows `/brand/cuu-logo.svg` with alt "Cavendish University Uganda"; metadata title "Sign in · Visa Desk". Task 6 fills in the form.
+  - `src/app/globals.css`: every `docs/DESIGN.md` colour token as `--name` on `:root`, plus `font-feature-settings: "tnum" 1` on `body`, a `::selection` colour of `--navy-100`, and a `:focus-visible` outline of `2px solid var(--focus)` with a 2px offset.
+  - `src/app/layout.tsx`: `next/font/google` with `Montserrat({ weight: "700", variable: "--font-display", display: "swap" })` and `Roboto({ weight: ["400","500","700"], variable: "--font-body", display: "swap" })`; `lang="en-UG"`.
+  - `src/app/sign-in/page.tsx`: a static page whose `<aside data-testid="brand-panel">` is `bg-navy` and shows `/brand/cuu-logo.svg` with alt "Cavendish University Uganda"; metadata title "Sign in · Visa Desk". Task 6 fills in the form.
 - [ ] **Step 6:** Run `npm run test:e2e && npm run build && npm run typecheck`. Expected: all pass.
 - [ ] **Step 7: Commit:** `git add -A ':!*.env*' && git commit -m "feat: scaffold Next.js app with Cavendish tokens"`
 
@@ -110,8 +114,8 @@ test("sign-in page is branded and accessible", async ({ page }) => {
 ### Task 2: Pass rules (pure TypeScript)
 
 **Files:**
-- Create: `lib/status/rules.ts`
-- Test: `tests/status/rules.test.ts`
+- Create: `src/domain/status/rules.ts`
+- Test: `tests/domain/status/rules.test.ts`
 
 **Interfaces:**
 - Produces:
@@ -144,9 +148,9 @@ expect(kampalaToday(new Date("2026-12-30T22:30:00Z"))).toBe("2026-12-31");
 expect(kampalaToday(new Date("2026-12-30T20:59:00Z"))).toBe("2026-12-30");
 ```
 
-- [ ] **Step 2:** Run `npx vitest run tests/status`. Expected: FAIL (module not found).
-- [ ] **Step 3:** Implement `lib/status/rules.ts`. `kampalaToday` uses `Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kampala" })`. `daysBetween` parses both dates as UTC midnight and divides the difference by 86 400 000. `validityLabel` returns `"Valid"` for the valid band.
-- [ ] **Step 4:** Run `npx vitest run tests/status`. Expected: PASS.
+- [ ] **Step 2:** Run `npx vitest run tests/domain`. Expected: FAIL (module not found).
+- [ ] **Step 3:** Implement `src/domain/status/rules.ts`. `kampalaToday` uses `Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kampala" })`. `daysBetween` parses both dates as UTC midnight and divides the difference by 86 400 000. `validityLabel` returns `"Valid"` for the valid band.
+- [ ] **Step 4:** Run `npx vitest run tests/domain`. Expected: PASS.
 - [ ] **Step 5: Commit:** `git commit -m "feat: pass validity rules in Kampala time"`
 
 ---
@@ -154,7 +158,7 @@ expect(kampalaToday(new Date("2026-12-30T20:59:00Z"))).toBe("2026-12-30");
 ### Task 3: Database schema, live status view and the PGlite harness
 
 **Files:**
-- Create: `lib/db/migrations/0001_init.sql`, `lib/db/migrate.ts`, `lib/db/schema.ts`, `tests/db/harness.ts`
+- Create: `src/db/migrations/0001_init.sql`, `src/db/migrate.ts`, `src/db/schema.ts`, `tests/db/harness.ts`
 - Test: `tests/db/schema.test.ts`
 
 **Interfaces:**
@@ -162,7 +166,7 @@ expect(kampalaToday(new Date("2026-12-30T20:59:00Z"))).toBe("2026-12-30");
 - Produces: `freshDb(): Promise<PGlite>` in `tests/db/harness.ts`, with extensions `pg_trgm` and `citext` loaded and every migration applied.
 - Produces: SQL function `app_today() returns date`: `current_setting('app.today', true)` when set and non-empty, otherwise `(now() AT TIME ZONE 'Africa/Kampala')::date`. Tests set `app.today`; app code never does.
 - Produces: the view `student_status` as in docs/TECHNICAL-DESIGN.md section 6.1, with `CROSS JOIN today` reading `app_today()`.
-- Produces: Drizzle tables in `lib/db/schema.ts` named in camelCase after the SQL tables (`countries`, `users`, `students`, `passRecords`, `renewalCases`, `documentTypes`, `documents`, `remindersLog`, `emailOutbox`, `notes`, `auditLog`, `settings`) and `studentStatus` as a `pgView(...).existing()`.
+- Produces: Drizzle tables in `src/db/schema.ts` named in camelCase after the SQL tables (`countries`, `users`, `students`, `passRecords`, `renewalCases`, `documentTypes`, `documents`, `remindersLog`, `emailOutbox`, `notes`, `auditLog`, `settings`) and `studentStatus` as a `pgView(...).existing()`.
 
 - [ ] **Step 1: Write the failing tests** in `tests/db/schema.test.ts`. Each test gets its own `freshDb()`. Insert one country (`KE`), one student and the passes the test needs.
 
@@ -198,7 +202,7 @@ test("migrate is idempotent", ...);                   // second migrate() return
 ### Task 4: Seed countries, document types and settings
 
 **Files:**
-- Create: `lib/db/seed.ts`
+- Create: `src/db/seed.ts`
 - Test: `tests/db/seed.test.ts`
 
 **Interfaces:**
@@ -233,28 +237,28 @@ await seed(exec); expect(await count("countries")).toBe(249); // idempotent
 ### Task 5: Provision Neon and connect
 
 **Files:**
-- Create: `neon.ts`, `lib/db/client.ts`, `scripts/db.ts` (the `db:migrate` and `db:seed` entry points)
+- Create: `neon.ts`, `src/db/client.ts`, `scripts/db.ts` (the `db:migrate` and `db:seed` entry points)
 - Modify: `.env.example`
 - Test: `tests/db/live.test.ts`, skipped unless `DATABASE_URL` is set
 
 **Interfaces:**
-- Produces: `db` (a Drizzle instance over `@neondatabase/serverless`) and `sql` (a tagged template) from `lib/db/client.ts`. They throw at import time if `DATABASE_URL` is missing.
+- Produces: `db` (a Drizzle instance over `@neondatabase/serverless`) and `sql` (a tagged template) from `src/db/client.ts`. They throw at import time if `DATABASE_URL` is missing.
 - Produces `.env.example` with the keys: `DATABASE_URL`, `DATABASE_URL_OWNER`, `NEON_AUTH_BASE_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM_NAME`, `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP`, `CRON_SECRET`.
 
 - [ ] **Step 1:** Write `neon.ts` exactly as in docs/TECHNICAL-DESIGN.md section 3.1 (`auth: true`, `buckets: { documents: {} }`). Then run `neon link` (project region `aws-eu-central-1`), `neon checkout dev`, `neon deploy` and `neon env pull`. Confirm `.env.local` exists and is ignored by git (`git check-ignore .env.local`).
 - [ ] **Step 2:** On the `dev` branch, create the database role `app_user` (`neon roles create --name app_user`). Put its connection string in `DATABASE_URL` and the owner's in `DATABASE_URL_OWNER`. Migrations and seeds use the owner; the app uses `app_user`.
 - [ ] **Step 3: Write the live test.** As `app_user`: `select count(*) from countries` is 249; `select validity from student_status limit 1` runs without error; `delete from audit_log` is rejected.
 - [ ] **Step 4:** Run `npm run db:migrate && npm run db:seed && npx vitest run tests/db/live.test.ts`. Expected: migrations applied, seed done, the live test passes.
-- [ ] **Step 5: Commit:** `git add neon.ts lib/db/client.ts scripts/db.ts .env.example tests/db/live.test.ts && git commit -m "feat: Neon provisioning and database client"`
+- [ ] **Step 5: Commit:** `git add neon.ts src/db/client.ts scripts/db.ts .env.example tests/db/live.test.ts && git commit -m "feat: Neon provisioning and database client"`
 
 ---
 
 ### Task 6: Email-code sign-in, app users and roles
 
 **Files:**
-- Create: `lib/auth/domains.ts`, `lib/auth/session.ts`, `lib/auth/route.ts`, `app/api/auth/[...path]/route.ts`, `middleware.ts`, `scripts/create-staff.ts`
-- Modify: `app/sign-in/page.tsx`, `app/page.tsx`
-- Test: `tests/auth/domains.test.ts`, `tests/auth/session.test.ts`, `tests/auth/route.test.ts`
+- Create: `src/server/auth/domains.ts`, `src/server/auth/session.ts`, `src/server/auth/route.ts`, `src/app/api/auth/[...path]/route.ts`, `src/proxy.ts`, `scripts/create-staff.ts`
+- Modify: `src/app/sign-in/page.tsx`, `src/app/page.tsx`
+- Test: `tests/server/auth/domains.test.ts`, `tests/server/auth/session.test.ts`, `tests/server/auth/route.test.ts`
 
 **Interfaces:**
 - Consumes: `db`, `users`, `students`, `settings` (Tasks 3 and 5). Sign-in auditing is added by Task 7.
@@ -291,15 +295,15 @@ expect(canAccess("auditor", "/staff")).toBe(true);
 expect(canAccess("officer", "/student")).toBe(false);
 ```
 
-- [ ] **Step 2:** Run `npx vitest run tests/auth`. Expected: FAIL.
+- [ ] **Step 2:** Run `npx vitest run tests/server/auth`. Expected: FAIL.
 - [ ] **Step 3:** Every refusal also writes an `auth.refused` audit row (`meta: { email, reason }`) once Task 7 lands, so the system admin can see who failed and why (Task 9). Implement `domains.ts` (lower-case the address, take the part after the last `@`, and allow it when it equals a listed domain or ends with `"." + domain`), `route.ts` and `resolveAppUser`. Staff rows are pre-created by `scripts/create-staff.ts`, with arguments `--email --name --role officer|admin|auditor` that are validated with `isAllowedEmail`.
 - [ ] **Step 4:** Wire up Neon Auth by following the `neon-auth` skill's `references/managed-auth.md` for Next.js: the catch-all handler, the client, and session reading in `getSession()`.
   - The sign-in page puts "Continue with Google" (`signIn.social({ provider: "google" })`) first, then "Or get a code by email" (`emailOtp.sendVerificationOtp`, then `signIn.emailOtp`). Google needs the university's own OAuth client in production (`neon neon-auth oauth-provider add`); shared development credentials are fine on `dev`.
   - Copy: label "University email", button "Send me a code", then "Enter the 6-digit code we sent to {email}".
   - Error messages, in plain words: `domain` → "Use your Cavendish university email."; `inactive` → "Your account is switched off. Contact the Dean of Students office."
-  - `middleware.ts` only checks that a session cookie exists and sends anonymous users to `/sign-in`. Role checks stay in server code (`requireRole`).
+  - `src/proxy.ts` only checks that a session cookie exists and sends anonymous users to `/sign-in`. Role checks stay in server code (`requireRole`).
   - Add `http://localhost:3000` and the preview origin as trusted domains (`neon neon-auth domain add`).
-- [ ] **Step 5:** Run `npx vitest run tests/auth && npm run typecheck`. Expected: PASS.
+- [ ] **Step 5:** Run `npx vitest run tests/server/auth && npm run typecheck`. Expected: PASS.
 - [ ] **Step 6: Manual check:** `npm run dev`, sign in with a `cavendish.ac.ug` address and the code from Neon's development sender, and land on `/student`. A `gmail.com` address shows the domain message. A staff account created by `scripts/create-staff.ts` lands on `/staff`.
 - [ ] **Step 7: Commit:** `git commit -m "feat: email-code sign-in with domain allow-list and roles"`
 
@@ -308,9 +312,9 @@ expect(canAccess("officer", "/student")).toBe(false);
 ### Task 7: Audit log writer and sign-in audit
 
 **Files:**
-- Create: `lib/audit/audit.ts`
-- Modify: `lib/auth/session.ts` (call `audit` when a session is first resolved for a staff user in this sign-in)
-- Test: `tests/audit/audit.test.ts`
+- Create: `src/server/audit/audit.ts`
+- Modify: `src/server/auth/session.ts` (call `audit` when a session is first resolved for a staff user in this sign-in)
+- Test: `tests/server/audit/audit.test.ts`
 
 **Interfaces:**
 - Produces: `audit(e: { actorId: string | null; action: string; entity?: string; entityId?: string; meta?: Record<string, unknown>; ip?: string }, exec?): Promise<void>`. Actions use `noun.verb` names (`auth.signin`, `document.view`, `pass.edit` and so on).
@@ -319,7 +323,7 @@ expect(canAccess("officer", "/student")).toBe(false);
   - An entry is stored with every field.
   - `meta` containing a key named `passport_number`, `passportNumber`, `token` or `image` throws `"audit meta must not contain sensitive fields"`.
   - A staff sign-in writes exactly one `auth.signin` row per new session id; a student sign-in writes none (staff sign-ins only, per docs/TECHNICAL-DESIGN.md section 4).
-- [ ] **Step 2:** Run `npx vitest run tests/audit`. Expected: FAIL.
+- [ ] **Step 2:** Run `npx vitest run tests/server/audit`. Expected: FAIL.
 - [ ] **Step 3:** Implement `audit()`. Record the session id in `meta.session` so a sign-in is logged once per session, not once per request.
 - [ ] **Step 4:** Run `npx vitest run`. Expected: all suites PASS.
 - [ ] **Step 5: Commit:** `git commit -m "feat: append-only audit writer and staff sign-in audit"`
@@ -329,13 +333,13 @@ expect(canAccess("officer", "/student")).toBe(false);
 ### Task 8: Staff and student shells
 
 **Files:**
-- Create: `components/shell/Sidebar.tsx`, `components/shell/TopBar.tsx`, `components/shell/StudentHeader.tsx`, `components/shell/TabBar.tsx`, `components/status/StatusTag.tsx`, `app/staff/layout.tsx`, `app/staff/page.tsx`, `app/student/layout.tsx`, `app/student/page.tsx`
+- Create: `src/components/shell/Sidebar.tsx`, `src/components/shell/TopBar.tsx`, `src/components/shell/StudentHeader.tsx`, `src/components/shell/TabBar.tsx`, `src/components/status/StatusTag.tsx`, `src/app/staff/layout.tsx`, `src/app/staff/page.tsx`, `src/app/student/layout.tsx`, `src/app/student/page.tsx`
 - Test: `tests/components/shell.test.tsx`, `tests/components/status-tag.test.tsx`
 
 **Interfaces:**
 - Consumes: `requireRole`, `AppUser` (Task 6); `passStatus`, `validityLabel`, `Validity` (Task 2).
 - Produces:
-  - `<StatusTag status={ReturnType<typeof passStatus>} />`: a 22px tag with a dot and `validityLabel` text, coloured per the `DESIGN.md` status pairs (`expired` red, `urgent` and `watch` amber, `valid` green, `no_record` grey).
+  - `<StatusTag status={ReturnType<typeof passStatus>} />`: a 22px tag with a dot and `validityLabel` text, coloured per the `docs/DESIGN.md` status pairs (`expired` red, `urgent` and `watch` amber, `valid` green, `no_record` grey).
   - `<Sidebar user={AppUser} counts={{ queue?: number; review?: number }} />`: collapsible to 72px; the state is saved in `localStorage["vd-side"]`; the `[` key toggles it; in the collapsed state every link carries an `aria-label`.
   - `<StudentHeader user={AppUser} title={string} />`: the avatar button labelled "Profile and settings" links to `/student/profile` (that screen comes in Plan 2).
   - `<TabBar />`: Home, Documents, Messages, Help.
@@ -357,11 +361,11 @@ expect(screen.getByRole("link", { name: "Profile and settings" })).toHaveAttribu
 ```
 
 - [ ] **Step 2:** Run `npx vitest run tests/components`. Expected: FAIL.
-- [ ] **Step 3:** Build the components by porting markup and CSS from `prototype/index.html` (`.side`, `.nav`, `.top`, `.s-top`, `.tabbar`, `.tag`) into Tailwind classes over the Task 1 tokens. Use Lucide icons from `lucide-react`, matching the prototype's symbols. Then fill in the pages:
-  - `app/staff/layout.tsx` calls `requireRole("officer","admin","auditor")`. `app/staff/page.tsx` shows "Good morning, {first name}" and the sentence "Your workspace is being set up." The overview arrives in Plan 5.
-  - `app/student/layout.tsx` calls `requireRole("student")`. `app/student/page.tsx` shows "Hello, {first name}".
+- [ ] **Step 3:** Build the components by porting markup and CSS from `docs/prototype/index.html` (`.side`, `.nav`, `.top`, `.s-top`, `.tabbar`, `.tag`) into Tailwind classes over the Task 1 tokens. Use Lucide icons from `lucide-react`, matching the prototype's symbols. Then fill in the pages:
+  - `src/app/staff/layout.tsx` calls `requireRole("officer","admin","auditor")`. `src/app/staff/page.tsx` shows "Good morning, {first name}" and the sentence "Your workspace is being set up." The overview arrives in Plan 5.
+  - `src/app/student/layout.tsx` calls `requireRole("student")`. `src/app/student/page.tsx` shows "Hello, {first name}".
 - [ ] **Step 4:** Run `npx vitest run && npm run test:e2e && npm run build`. Expected: PASS.
-- [ ] **Step 5: Manual check at 1440 and 390 px wide** against `prototype/index.html`:
+- [ ] **Step 5: Manual check at 1440 and 390 px wide** against `docs/prototype/index.html`:
   - Navy sidebar with the crest lockup.
   - Collapse to the icon rail, with red count badges.
   - The student's navy header with the avatar.
@@ -375,9 +379,9 @@ expect(screen.getByRole("link", { name: "Profile and settings" })).toHaveAttribu
 ### Task 9: System admin console (staff accounts and sign-in problems)
 
 **Files:**
-- Create: `lib/admin/staff.ts`, `app/staff/admin/people/page.tsx`, `app/staff/admin/people/actions.ts`, `app/staff/admin/sign-in-problems/page.tsx`
-- Modify: `components/shell/Sidebar.tsx` (adds "People and roles" and "Sign-in problems" for `admin` only), `scripts/create-staff.ts` (calls `createStaff` with a bootstrap actor; used only to make the first admin)
-- Test: `tests/admin/staff.test.ts`
+- Create: `src/server/admin/staff.ts`, `src/app/staff/admin/people/page.tsx`, `src/app/staff/admin/people/actions.ts`, `src/app/staff/admin/sign-in-problems/page.tsx`
+- Modify: `src/components/shell/Sidebar.tsx` (adds "People and roles" and "Sign-in problems" for `admin` only), `scripts/create-staff.ts` (calls `createStaff` with a bootstrap actor; used only to make the first admin)
+- Test: `tests/server/admin/staff.test.ts`
 
 **Interfaces:**
 - Consumes: `requireRole`, `isAllowedEmail`, `Role`, `AppUser` (Task 6); `audit()` (Task 7); `freshDb()` (Task 3).
@@ -394,8 +398,8 @@ expect(screen.getByRole("link", { name: "Profile and settings" })).toHaveAttribu
   - An admin cannot switch off or demote their own account (`"You cannot remove your own admin access"`), so the office is never locked out.
   - Every change writes an audit row (`staff.create`, `staff.role`, `staff.active`, `student.verify`) with the old and new values in `meta`.
   - `signInProblems` returns one row with `count: 2` for an email refused twice for `domain`, and includes a pending student as `awaiting_verification`.
-- [ ] **Step 2:** Run `npx vitest run tests/admin`. Expected: FAIL.
-- [ ] **Step 3:** Implement `lib/admin/staff.ts`, then the two pages, following `DESIGN.md`.
+- [ ] **Step 2:** Run `npx vitest run tests/server/admin`. Expected: FAIL.
+- [ ] **Step 3:** Implement `src/server/admin/staff.ts`, then the two pages, following `docs/DESIGN.md`.
   - **People and roles:** a staff table (name, email, role, status) with "Add a person", which opens a side panel with email, name and a plain-language role choice:
     - "Officer: reviews documents and passes"
     - "Admin: everything, including people and settings"

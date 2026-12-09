@@ -45,7 +45,7 @@ Visa Desk replaces that with one system:
 | 🔍 **Auditor** | Read-only reports and the audit log, which cannot be edited. |
 
 > [!TIP]
-> **See it before it is built.** Open [`prototype/index.html`](prototype/index.html) in a browser (double-click it). Use the switch in the bottom-right corner to move between the staff and student views. All data in the prototype is sample data.
+> **See it before it is built.** Open [`docs/prototype/index.html`](docs/prototype/index.html) in a browser (double-click it). Use the switch in the bottom-right corner to move between the staff and student views. All data in the prototype is sample data.
 
 ---
 
@@ -319,7 +319,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Framework | Next.js 16 (App Router), React 19, TypeScript strict |
-| UI | Tailwind CSS 4 with the Cavendish tokens from [`DESIGN.md`](DESIGN.md), Lucide icons, Montserrat 700 and Roboto |
+| UI | Tailwind CSS 4 with the Cavendish tokens from [`docs/DESIGN.md`](docs/DESIGN.md), Lucide icons, Montserrat 700 and Roboto |
 | Database | Neon Postgres; plain SQL migrations; Drizzle ORM for typed queries |
 | Sign-in | Neon Auth: Google (university Workspace) and email one-time codes |
 | Files | Neon Object Storage, private bucket, signed links only |
@@ -350,9 +350,9 @@ flowchart LR
 | Stage | Output | Where |
 |---|---|---|
 | 1. Requirements | Problem, users, 45 functional requirements, acceptance criteria | [`docs/PRD.md`](docs/PRD.md) |
-| 2. Design | Data model, status engine, security; visual system; clickable prototype | [`docs/TECHNICAL-DESIGN.md`](docs/TECHNICAL-DESIGN.md), [`DESIGN.md`](DESIGN.md), [`prototype/`](prototype/index.html) |
+| 2. Design | Data model, status engine, security; visual system; clickable prototype | [`docs/TECHNICAL-DESIGN.md`](docs/TECHNICAL-DESIGN.md), [`docs/DESIGN.md`](docs/DESIGN.md), [`docs/prototype/`](docs/prototype/index.html) |
 | 3. Planning | Roadmap and step-by-step plans with exact tests | [`docs/superpowers/plans/`](docs/superpowers/plans/) |
-| 4. Build | Each task: write the failing test, make it pass, commit | `app/`, `lib/`, `components/` |
+| 4. Build | Each task: write the failing test, make it pass, commit | `src/` (app, components, server, domain, db) |
 | 5. Testing | Unit and database tests on every change; end-to-end on mobile and desktop | `tests/` |
 | 6. Review | Fresh review of each finished plan before it merges | pull requests |
 | 7. Deployment | Every branch gets its own Neon database copy and Vercel preview | Neon, Vercel |
@@ -451,35 +451,50 @@ See [`.env.example`](.env.example). The groups are:
 
 ## Project structure
 
+The code is layered. Each layer may only use the layers below it, so business rules never depend on screens or the database driver.
+
+```mermaid
+flowchart TB
+    A["<b>src/app</b><br>routes and pages"] --> C["<b>src/components</b><br>UI building blocks"]
+    A --> SV["<b>src/server</b><br>use cases: sign-in, roles, admin, audit"]
+    C --> DM["<b>src/domain</b><br>pure rules: dates, validity, penalties"]
+    SV --> DM
+    SV --> DB["<b>src/db</b><br>schema, migrations, queries"]
+    DB --> PG[("Neon Postgres")]
+```
+
 ```text
 visa-desk/
-├── app/                    Next.js routes
-│   ├── sign-in/            Google and email-code sign-in
-│   ├── student/            student portal (home, documents, pass, messages, profile)
-│   ├── staff/              staff app (overview, queue, review, calendar, reports, admin)
-│   └── api/                auth, uploads, documents, cron
-├── components/
-│   ├── shell/              Sidebar, TopBar, StudentHeader, TabBar
-│   └── status/             StatusTag and other status components
-├── lib/
-│   ├── status/             pass rules (Kampala dates, bands, penalties)
-│   ├── db/                 SQL migrations, Drizzle schema, seeds, client
-│   ├── auth/               session, roles, domain allow-list
-│   ├── admin/              staff accounts and sign-in problems
-│   └── audit/              append-only audit writer
-├── public/brand/           Cavendish logo and crest (navy surfaces only)
-├── scripts/                database and staff set-up
-├── tests/                  mirrors lib/ and components/; e2e/ for Playwright
-├── prototype/              clickable HTML prototype (sample data)
+├── src/
+│   ├── app/                 PRESENTATION: Next.js routes
+│   │   ├── sign-in/         Google and email-code sign-in
+│   │   ├── student/         student portal (home, documents, pass, messages, profile)
+│   │   ├── staff/           staff app (overview, queue, review, calendar, reports)
+│   │   │   └── admin/       people and roles, sign-in problems
+│   │   └── api/             auth, uploads, documents, cron
+│   ├── components/          PRESENTATION: shell (sidebar, headers), status tags
+│   ├── server/              APPLICATION: auth, admin, audit (side effects live here)
+│   ├── domain/              DOMAIN: pure rules with no I/O (pass status, Kampala dates)
+│   ├── db/                  DATA: SQL migrations, Drizzle schema, seeds, client
+│   └── proxy.ts             sends signed-out visitors to /sign-in
+├── tests/                   mirrors src/ (domain, db, server, components) + e2e/
+├── scripts/                 database migrate/seed, create the first admin
+├── public/brand/            Cavendish logo and crest
 ├── docs/
-│   ├── PRD.md              requirements
-│   ├── TECHNICAL-DESIGN.md architecture, data model, security
-│   ├── brand-ui.md         brand research and UI notes
-│   └── superpowers/plans/  roadmap and implementation plans
-├── DESIGN.md               visual system: tokens, components, rules
-├── PRODUCT.md              product context for design tools
-└── neon.ts                 Neon services (auth and private bucket)
+│   ├── PRD.md               requirements
+│   ├── TECHNICAL-DESIGN.md  architecture, data model, security
+│   ├── DESIGN.md            visual system: tokens, components, rules
+│   ├── PRODUCT.md           product context for the design tools
+│   ├── brand-ui.md          brand research
+│   ├── prototype/           clickable HTML prototype (sample data)
+│   └── superpowers/plans/   roadmap and step-by-step build plans
+├── neon.ts                  Neon services (auth and private bucket)
+├── .env.example             every setting the app reads (no secrets)
+└── docker/                  (coming) Dockerfile and compose for local runs
 ```
+
+> [!NOTE]
+> **Docker is next.** A `Dockerfile` and `compose.yaml` will run the app with a local Postgres, so it works the same on any machine. Until then, use the steps in [Getting started](#getting-started).
 
 ---
 
@@ -512,7 +527,7 @@ Details: [`docs/superpowers/plans/2026-12-10-visadesk-roadmap.md`](docs/superpow
 
 ## Brand
 
-Cavendish navy `#213769`, crest silver `#BCBEC0`, white surfaces, Montserrat 700 headings and Roboto text. The crest appears on navy only. The full rules are in [`DESIGN.md`](DESIGN.md).
+Cavendish navy `#213769`, crest silver `#BCBEC0`, white surfaces, Montserrat 700 headings and Roboto text. The crest appears on navy only. The full rules are in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 > [!NOTE]
 > The Cavendish University Uganda name, crest and logo belong to the university and are used with its approval. Replace the files in `public/brand/` with the master files from Marketing and Communications when they are available.

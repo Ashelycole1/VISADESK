@@ -456,7 +456,7 @@ Server actions are used for form posts inside the app; route handlers for anythi
 
 ## 13. Brand Implementation
 
-- **Tokens:** CSS variables from `brand-ui.md` section 13 in `app/globals.css`; shadcn/ui reads them, so every component is in Cavendish navy without per-component styling.
+- **Tokens:** CSS variables from `brand-ui.md` section 13 in `src/app/globals.css`; shadcn/ui reads them, so every component is in Cavendish navy without per-component styling.
 - **Fonts:** `next/font/google` with `Montserrat({ weight: "700" })`, `Roboto({ weight: ["400","500","700"] })`, `Roboto_Mono({ weight: "500" })`, all `display: "swap"`; fonts are downloaded at build time and served from the app.
 - **Logo:** `public/brand/cuu-logo.svg` (horizontal lockup) and `cuu-crest.svg` (crest crop), used on navy surfaces only. Replace them with the official master files from Marketing and Communications when available.
 - **PWA manifest:** `name: "Cavendish Visa Desk"`, `short_name: "Visa Desk"`, `theme_color: "#213769"`, `background_color: "#213769"`, icons 192/512 plus a maskable 512 (crest on navy).
@@ -464,35 +464,24 @@ Server actions are used for form posts inside the app; route handlers for anythi
 
 ## 14. Project Structure
 
+Layered: `app` → `components` → `server` → `domain` / `db`. Lower layers never import higher ones; `domain` has no I/O. The repository README shows the full tree.
+
 ```
 visa-desk/
-  neon.ts                    auth + buckets
-  vercel.json                cron
-  app/
-    (auth)/sign-in/          email code, SSO
-    student/                 home (status card), documents, capture, pass, messages, profile
-    staff/                   overview, students, students/[id], review, passes, reminders,
-                             reports, settings, audit
-    api/                     uploads, documents, students, passes, cases, countries,
-                             reminders, export, cron
-    manifest.ts  sw.ts       PWA
-  components/
-    brand/                   Logo, Crest
-    shell/                   Sidebar (collapsible), TopBar, StudentHeader, TabBar
-    status/                  StatusTag, UrgentBox, Pipeline
-    documents/               ChecklistItem, ImageCapture, ReviewViewer
-    data/                    DataTable, CountryCombobox, Filters
-  emails/                    React Email templates + shared BrandHeader
-  lib/
-    db/                      drizzle schema, migrations, seed (countries, document_types, settings)
-    auth/                    @neon/auth client, requireUser(), role guards, domain allow-list
-    storage/                 Files SDK / S3 client (forcePathStyle), signed links
-    images/                  compress.ts, quality.ts (blur/dark), heic.ts (client); verify.ts (server)
-    mail/                    transport, outbox, renderer
-    status/                  thresholds.ts, reminders.ts (latest-threshold logic)
-    audit/                   audit()
-  public/brand/              cuu-logo.svg, cuu-crest.svg, icons
-  scripts/                   seed-countries.ts, import-students.ts
+  neon.ts  vercel.json  .env.example
+  src/
+    app/          sign-in/, student/, staff/ (incl. staff/admin/), api/ (auth, uploads, documents, students,
+                  passes, cases, countries, reminders, export, cron), manifest.ts, sw.ts
+    components/   shell/ (Sidebar, TopBar, StudentHeader, TabBar), status/, documents/, data/
+    server/       auth/ (session, roles, domain allow-list), admin/, audit/, storage/, mail/, images/verify.ts
+    domain/       status/ (rules, reminder thresholds), documents/ (requirements)
+    db/           migrations/*.sql, schema.ts, client.ts, seed.ts
+    emails/       React Email templates + shared BrandHeader
+    proxy.ts
+  public/brand/   cuu-logo.svg, cuu-crest.svg, icons
+  scripts/        db.ts, create-staff.ts, import-students.ts
+  tests/          mirrors src/ + e2e/
+  docs/           PRD, this document, DESIGN.md, PRODUCT.md, brand-ui.md, prototype/, plans
 ```
 
 ## 15. Testing and Rollout

@@ -1,13 +1,13 @@
 ---
 version: 1
-slug: "prototype-index-html"
-primary_target: "prototype/index.html"
+slug: "docs-prototype-index-html"
+primary_target: "docs/prototype/index.html"
 related_targets: []
 ---
 
 # Surface brief: Visa Desk prototype (staff management + student portal)
 
-Scope: `prototype/index.html`, one static file. Mode: Operate. Primary users of the staff home: the Dean of Students and system admins; visa officers use the same shell. Student portal: mobile, low-end Android. Users are non-technical.
+Scope: `docs/prototype/index.html`, one static file. Mode: Operate. Primary users of the staff home: the Dean of Students and system admins; visa officers use the same shell. Student portal: mobile, low-end Android. Users are non-technical.
 
 Must include: management overview, triage queue with side panel acting in place, command search (Ctrl+K), expiry calendar, Dean reports (compliance, overstay exposure, nationality, printable), student portal started fresh. All data synthetic and labelled as sample.
 
