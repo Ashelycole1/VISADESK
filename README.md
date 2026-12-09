@@ -474,7 +474,7 @@ flowchart LR
    | `NEON_AUTH_BASE_URL` | from `neon env pull` | from the preview branch |
    | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | from `neon env pull` | from the preview branch |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Resend SMTP key | same, or leave empty to log emails only |
-   | `MAIL_FROM`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP` | `Visa Updates <visaupdates@…>`, `dos@cavendish.ac.ug`, `100` | same |
+   | `MAIL_FROM_NAME`, `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP` | `Visa Updates`, `visaupdates@…`, `dos@cavendish.ac.ug`, `100` | same |
    | `CRON_SECRET` | a long random string | a different one |
 
 4. Run the migrations against production once: `DATABASE_URL_OWNER=… npm run db:migrate && npm run db:seed`.
