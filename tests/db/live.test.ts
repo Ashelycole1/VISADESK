@@ -16,7 +16,14 @@ describe.skipIf(!url)("live Neon database as app_user", () => {
     await expect(sql`select validity from student_status limit 1`).resolves.toBeDefined();
   });
 
-  test("audit_log rows cannot be deleted", async () => {
-    await expect(sql`delete from audit_log`).rejects.toThrow();
+  test("app_user is not in neon_superuser", async () => {
+    const [{ member }] = await sql`select pg_has_role(current_user, 'neon_superuser', 'member') as member`;
+    expect(member).toBe(false);
+  });
+
+  test("audit_log rows can be added but not changed or deleted", async () => {
+    await sql`insert into audit_log (action) values ('test.live')`;
+    await expect(sql`update audit_log set action = 'x' where action = 'test.live'`).rejects.toThrow(/permission denied/);
+    await expect(sql`delete from audit_log where action = 'test.live'`).rejects.toThrow(/permission denied/);
   });
 });
