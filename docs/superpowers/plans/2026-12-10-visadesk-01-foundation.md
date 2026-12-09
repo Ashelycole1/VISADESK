@@ -16,7 +16,8 @@
 - Time zone for every date rule: `Africa/Kampala`. A pass is valid through its expiry day; overstay day 1 is the next day.
 - Validity bands: `expired` d < 0; `urgent` 0 ≤ d ≤ 30; `watch` 31 ≤ d ≤ 90; `valid` d > 90; `no_record` when there is no current pass.
 - Overstay penalty: USD 20 per day (setting `penalty_usd_per_day`). Fee: USD 100 (`fee_usd`). Fee-exempt: KE, TZ, RW, BI, SS. Uganda (UG) is not selectable.
-- Roles: `student`, `officer`, `admin`, `auditor`. Staff accounts are never self-created.
+- Roles: `student`, `officer`, `admin`, `auditor`. Staff accounts are never self-created; `admin` is the system admin (and the Dean), who adds staff, sets roles and helps students whose sign-in or registration failed.
+- The university uses Google Workspace for students and staff (confirmed 10 Dec 2026): "Continue with Google" is the main sign-in, and the email code is the backup. The domain check applies to both.
 - Allowed sign-in domains (setting `allowed_domains`): default `["cavendish.ac.ug"]`; subdomains of a listed domain are allowed.
 - Colours, type, radii and copy rules come from `DESIGN.md` frontmatter. White surfaces, navy `#213769` shell, Montserrat 700 headings, Roboto body, tabular figures, sentence case, crest on navy only, no emoji icons (Lucide SVG).
 - Text contrast ≥ 4.5:1, visible 2px focus ring `#3E63C7`, status always shown in words as well as colour (WCAG 2.2 AA).
@@ -291,9 +292,9 @@ expect(canAccess("officer", "/student")).toBe(false);
 ```
 
 - [ ] **Step 2:** Run `npx vitest run tests/auth`. Expected: FAIL.
-- [ ] **Step 3:** Implement `domains.ts` (lower-case the address, take the part after the last `@`, and allow it when it equals a listed domain or ends with `"." + domain`), `route.ts` and `resolveAppUser`. Staff rows are pre-created by `scripts/create-staff.ts`, with arguments `--email --name --role officer|admin|auditor` that are validated with `isAllowedEmail`.
+- [ ] **Step 3:** Every refusal also writes an `auth.refused` audit row (`meta: { email, reason }`) once Task 7 lands, so the system admin can see who failed and why (Task 9). Implement `domains.ts` (lower-case the address, take the part after the last `@`, and allow it when it equals a listed domain or ends with `"." + domain`), `route.ts` and `resolveAppUser`. Staff rows are pre-created by `scripts/create-staff.ts`, with arguments `--email --name --role officer|admin|auditor` that are validated with `isAllowedEmail`.
 - [ ] **Step 4:** Wire up Neon Auth by following the `neon-auth` skill's `references/managed-auth.md` for Next.js: the catch-all handler, the client, and session reading in `getSession()`.
-  - The sign-in page uses `emailOtp.sendVerificationOtp`, then `signIn.emailOtp`.
+  - The sign-in page puts "Continue with Google" (`signIn.social({ provider: "google" })`) first, then "Or get a code by email" (`emailOtp.sendVerificationOtp`, then `signIn.emailOtp`). Google needs the university's own OAuth client in production (`neon neon-auth oauth-provider add`); shared development credentials are fine on `dev`.
   - Copy: label "University email", button "Send me a code", then "Enter the 6-digit code we sent to {email}".
   - Error messages, in plain words: `domain` → "Use your Cavendish university email."; `inactive` → "Your account is switched off. Contact the Dean of Students office."
   - `middleware.ts` only checks that a session cookie exists and sends anonymous users to `/sign-in`. Role checks stay in server code (`requireRole`).
@@ -368,6 +369,48 @@ expect(screen.getByRole("link", { name: "Profile and settings" })).toHaveAttribu
 
   Then run `"C:/Users/ashel/.claude/skills/impeccable/scripts/impeccable" detect --json app components` and expect `[]`.
 - [ ] **Step 6: Commit:** `git commit -m "feat: Cavendish staff and student shells"`
+
+---
+
+### Task 9: System admin console (staff accounts and sign-in problems)
+
+**Files:**
+- Create: `lib/admin/staff.ts`, `app/staff/admin/people/page.tsx`, `app/staff/admin/people/actions.ts`, `app/staff/admin/sign-in-problems/page.tsx`
+- Modify: `components/shell/Sidebar.tsx` (adds "People and roles" and "Sign-in problems" for `admin` only), `scripts/create-staff.ts` (calls `createStaff` with a bootstrap actor; used only to make the first admin)
+- Test: `tests/admin/staff.test.ts`
+
+**Interfaces:**
+- Consumes: `requireRole`, `isAllowedEmail`, `Role`, `AppUser` (Task 6); `audit()` (Task 7); `freshDb()` (Task 3).
+- Produces:
+  - `createStaff(actor: AppUser, input: { email: string; name: string; role: "officer" | "admin" | "auditor" }, exec?): Promise<{ id: string }>`
+  - `setRole(actor: AppUser, userId: string, role: Role, exec?): Promise<void>`
+  - `setActive(actor: AppUser, userId: string, active: boolean, exec?): Promise<void>`
+  - `verifyStudent(actor: AppUser, studentId: string, exec?): Promise<void>`
+  - `signInProblems(exec?, days = 14): Promise<{ email: string; reason: "domain" | "inactive" | "awaiting_verification"; at: string; count: number }[]>`: refused sign-ins from `auth.refused` audit rows, plus students with `verification = 'pending'`, grouped by email, newest first.
+
+- [ ] **Step 1: Write the failing tests:**
+  - Only `admin` may call `createStaff`, `setRole`, `setActive` or `verifyStudent`; an officer gets `"Only a system admin can do this"`.
+  - `createStaff` refuses an email outside the allowed domains (`"Use a Cavendish email address"`) and a duplicate email (`"That email already has an account"`).
+  - An admin cannot switch off or demote their own account (`"You cannot remove your own admin access"`), so the office is never locked out.
+  - Every change writes an audit row (`staff.create`, `staff.role`, `staff.active`, `student.verify`) with the old and new values in `meta`.
+  - `signInProblems` returns one row with `count: 2` for an email refused twice for `domain`, and includes a pending student as `awaiting_verification`.
+- [ ] **Step 2:** Run `npx vitest run tests/admin`. Expected: FAIL.
+- [ ] **Step 3:** Implement `lib/admin/staff.ts`, then the two pages, following `DESIGN.md`.
+  - **People and roles:** a staff table (name, email, role, status) with "Add a person", which opens a side panel with email, name and a plain-language role choice:
+    - "Officer: reviews documents and passes"
+    - "Admin: everything, including people and settings"
+    - "Auditor: read-only reports and audit log"
+
+    Each row has "Change role" and "Switch off" / "Switch on".
+  - **Sign-in problems:** one row per email with a plain reason, when it happened, how many times, and one action:
+
+    | Reason | Wording | Action |
+    |---|---|---|
+    | `domain` | "Used a personal email, not a Cavendish one" | none (the student must use the university account) |
+    | `inactive` | "Account is switched off" | "Switch on" |
+    | `awaiting_verification` | "Waiting for the office to confirm their student number" | "Confirm student" |
+- [ ] **Step 4:** Run `npx vitest run && npm run typecheck`. Expected: PASS.
+- [ ] **Step 5: Commit:** `git commit -m "feat: system admin console for staff and sign-in problems"`
 
 ---
 
