@@ -400,7 +400,8 @@ neon link                  # choose the Visa Desk project (aws-eu-central-1)
 neon checkout dev          # your own branch of the database, users and files
 neon deploy                # provisions auth and the private "documents" bucket
 neon env pull              # writes .env.local
-npm run db:migrate
+npm run db:migrate         # as the owner (DATABASE_URL_OWNER)
+npm run db:app-role        # creates the limited app_user role and saves DATABASE_URL
 npm run db:seed            # 249 countries, 7 document types, settings
 ```
 
@@ -431,6 +432,7 @@ After that, the admin adds everyone else from **Settings → People and roles**.
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | Apply new SQL migrations |
 | `npm run db:seed` | Seed countries, document types and settings (safe to rerun) |
+| `npm run db:app-role` | Create the limited `app_user` database role (safe to rerun) |
 
 </details>
 
