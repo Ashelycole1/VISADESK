@@ -16,9 +16,11 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
+    "i18n-iso-countries": "^7.14.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "world-countries": "^5.1.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
