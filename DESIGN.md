@@ -165,7 +165,7 @@ Key characteristics:
 - Plain sentence-case copy that says what happens: "Send 11 reminders", not "Submit".
 - Tabular figures on every number (`font-feature-settings: "tnum"`).
 
-Reference implementation: `prototype/index.html`. Technical architecture lives in `TECHNICAL-DESIGN.md`; requirements in `PRD.md`.
+Reference implementation: `prototype/index.html`. Technical architecture lives in `docs/TECHNICAL-DESIGN.md`; requirements in `docs/PRD.md`.
 
 ## Colors
 

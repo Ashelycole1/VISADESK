@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Prototype: a single static HTML/CSS/JS file (`prototype/index.html`) that opens by double-clicking, for showing the Dean's office. The production app is Next.js + Tailwind + shadcn/ui on Neon, as specified in `TECHNICAL-DESIGN.md`.
+Prototype: a single static HTML/CSS/JS file (`prototype/index.html`) that opens by double-clicking, for showing the Dean's office. The production app is Next.js + Tailwind + shadcn/ui on Neon, as specified in `docs/TECHNICAL-DESIGN.md`.
 
 ## Users
 
@@ -33,7 +33,7 @@ It is the university's own compliance desk, not a generic case tool: it knows th
 
 ## Capabilities and Constraints
 
-See `PRD.md` (requirements v1.1) and `TECHNICAL-DESIGN.md` (technical design v1.1). Key features for the staff UI: management overview, triage queue with a side panel to act in place, command search (Ctrl+K), expiry calendar, Dean reports (compliance rate, overstay exposure, nationality breakdown, printable). Images only (no PDFs). Dates DD/MM/YYYY, time zone Africa/Kampala.
+See `docs/PRD.md` (requirements v1.1) and `docs/TECHNICAL-DESIGN.md` (technical design v1.1). Key features for the staff UI: management overview, triage queue with a side panel to act in place, command search (Ctrl+K), expiry calendar, Dean reports (compliance rate, overstay exposure, nationality breakdown, printable). Images only (no PDFs). Dates DD/MM/YYYY, time zone Africa/Kampala.
 
 ## Brand Commitments
 

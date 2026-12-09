@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 15 (App Router, TypeScript, strict), Tailwind CSS v4, Drizzle ORM + `@neondatabase/serverless`, `@neon/auth`, Neon CLI (`neon.ts`), Vitest + Testing Library + `@electric-sql/pglite`, Playwright, `world-countries`, `i18n-iso-countries`.
 
-**Spec:** `PRD.md` v1.1, `TECHNICAL-DESIGN.md` v1.1 (sections 2–4, 6, 6.1, 7, 12–14), `DESIGN.md`, `prototype/index.html`. Roadmap: `docs/superpowers/plans/2026-12-10-visadesk-roadmap.md`.
+**Spec:** `docs/PRD.md` v1.1, `docs/TECHNICAL-DESIGN.md` v1.1 (sections 2–4, 6, 6.1, 7, 12–14), `DESIGN.md`, `prototype/index.html`. Roadmap: `docs/superpowers/plans/2026-12-10-visadesk-roadmap.md`.
 
 ## Global Constraints
 
@@ -83,7 +83,7 @@ tests/db/harness.ts             fresh PGlite database with migrations applied
 - Produces: CSS custom properties on `:root`, named exactly as the `DESIGN.md` colour keys (`--navy`, `--navy-hover`, `--navy-deep`, `--navy-50`, `--navy-100`, `--silver`, `--silver-pale`, `--surface`, `--ink`, `--ink-2`, `--muted`, `--line`, `--line-2`, `--focus`, `--red`, `--red-bg`, `--amber`, `--amber-dot`, `--amber-bg`, `--green`, `--green-bg`, `--blue`, `--blue-bg`, `--grey`, `--grey-bg`), exposed to Tailwind via `@theme` as `bg-navy`, `text-ink` and so on. Fonts are on `--font-display` (Montserrat) and `--font-body` (Roboto).
 - Produces npm scripts: `dev`, `build`, `test` (vitest run), `test:e2e` (playwright), `db:migrate`, `db:seed`, `lint`, `typecheck`.
 
-- [ ] **Step 1:** Run `npx create-next-app@latest . --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*" --use-npm` in the repo root. It must not touch `PRD.md`, `DESIGN.md`, `TECHNICAL-DESIGN.md`, `brand-ui.md`, `PRODUCT.md`, `prototype/` or `.impeccable/`. Run `git status` afterwards to confirm only new files appear.
+- [ ] **Step 1:** Run `npx create-next-app@latest . --ts --tailwind --app --eslint --no-src-dir --import-alias "@/*" --use-npm` in the repo root. It must not touch `docs/PRD.md`, `DESIGN.md`, `docs/TECHNICAL-DESIGN.md`, `docs/brand-ui.md`, `PRODUCT.md`, `prototype/` or `.impeccable/`. Run `git status` afterwards to confirm only new files appear.
 - [ ] **Step 2:** Install the test tooling: `npm i -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event @playwright/test @electric-sql/pglite tsx`, then `npx playwright install chromium`.
 - [ ] **Step 3: Write the failing smoke test** in `tests/e2e/smoke.spec.ts`:
 
@@ -161,7 +161,7 @@ expect(kampalaToday(new Date("2026-12-30T20:59:00Z"))).toBe("2026-12-30");
 - Produces: `migrate(exec: (sql: string) => Promise<unknown>, dir?: string): Promise<string[]>`. It applies the `*.sql` files in name order that are not yet listed in `schema_migrations(name text primary key, applied_at timestamptz)`, and returns the names it applied.
 - Produces: `freshDb(): Promise<PGlite>` in `tests/db/harness.ts`, with extensions `pg_trgm` and `citext` loaded and every migration applied.
 - Produces: SQL function `app_today() returns date`: `current_setting('app.today', true)` when set and non-empty, otherwise `(now() AT TIME ZONE 'Africa/Kampala')::date`. Tests set `app.today`; app code never does.
-- Produces: the view `student_status` as in TECHNICAL-DESIGN.md section 6.1, with `CROSS JOIN today` reading `app_today()`.
+- Produces: the view `student_status` as in docs/TECHNICAL-DESIGN.md section 6.1, with `CROSS JOIN today` reading `app_today()`.
 - Produces: Drizzle tables in `lib/db/schema.ts` named in camelCase after the SQL tables (`countries`, `users`, `students`, `passRecords`, `renewalCases`, `documentTypes`, `documents`, `remindersLog`, `emailOutbox`, `notes`, `auditLog`, `settings`) and `studentStatus` as a `pgView(...).existing()`.
 
 - [ ] **Step 1: Write the failing tests** in `tests/db/schema.test.ts`. Each test gets its own `freshDb()`. Insert one country (`KE`), one student and the passes the test needs.
@@ -183,7 +183,7 @@ test("migrate is idempotent", ...);                   // second migrate() return
 ```
 
 - [ ] **Step 2:** Run `npx vitest run tests/db`. Expected: FAIL.
-- [ ] **Step 3:** Write `0001_init.sql` from TECHNICAL-DESIGN.md section 6, with these changes:
+- [ ] **Step 3:** Write `0001_init.sql` from docs/TECHNICAL-DESIGN.md section 6, with these changes:
   - Add `app_today()` and use it in the `student_status` view.
   - Replace the bare `REVOKE ... FROM app_user` with a `DO` block that runs only when the role `app_user` exists, and in that case grants it `SELECT, INSERT, UPDATE, DELETE` on all tables except `audit_log`, which gets `SELECT, INSERT` only.
   - Add a `BEFORE UPDATE OR DELETE` trigger on `audit_log` that raises `'audit_log is append-only'`. The trigger covers every role, including the owner.
@@ -241,7 +241,7 @@ await seed(exec); expect(await count("countries")).toBe(249); // idempotent
 - Produces: `db` (a Drizzle instance over `@neondatabase/serverless`) and `sql` (a tagged template) from `lib/db/client.ts`. They throw at import time if `DATABASE_URL` is missing.
 - Produces `.env.example` with the keys: `DATABASE_URL`, `DATABASE_URL_OWNER`, `NEON_AUTH_BASE_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM_NAME`, `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP`, `CRON_SECRET`.
 
-- [ ] **Step 1:** Write `neon.ts` exactly as in TECHNICAL-DESIGN.md section 3.1 (`auth: true`, `buckets: { documents: {} }`). Then run `neon link` (project region `aws-eu-central-1`), `neon checkout dev`, `neon deploy` and `neon env pull`. Confirm `.env.local` exists and is ignored by git (`git check-ignore .env.local`).
+- [ ] **Step 1:** Write `neon.ts` exactly as in docs/TECHNICAL-DESIGN.md section 3.1 (`auth: true`, `buckets: { documents: {} }`). Then run `neon link` (project region `aws-eu-central-1`), `neon checkout dev`, `neon deploy` and `neon env pull`. Confirm `.env.local` exists and is ignored by git (`git check-ignore .env.local`).
 - [ ] **Step 2:** On the `dev` branch, create the database role `app_user` (`neon roles create --name app_user`). Put its connection string in `DATABASE_URL` and the owner's in `DATABASE_URL_OWNER`. Migrations and seeds use the owner; the app uses `app_user`.
 - [ ] **Step 3: Write the live test.** As `app_user`: `select count(*) from countries` is 249; `select validity from student_status limit 1` runs without error; `delete from audit_log` is rejected.
 - [ ] **Step 4:** Run `npm run db:migrate && npm run db:seed && npx vitest run tests/db/live.test.ts`. Expected: migrations applied, seed done, the live test passes.
@@ -318,7 +318,7 @@ expect(canAccess("officer", "/student")).toBe(false);
 - [ ] **Step 1: Write the failing tests:**
   - An entry is stored with every field.
   - `meta` containing a key named `passport_number`, `passportNumber`, `token` or `image` throws `"audit meta must not contain sensitive fields"`.
-  - A staff sign-in writes exactly one `auth.signin` row per new session id; a student sign-in writes none (staff sign-ins only, per TECHNICAL-DESIGN.md section 4).
+  - A staff sign-in writes exactly one `auth.signin` row per new session id; a student sign-in writes none (staff sign-ins only, per docs/TECHNICAL-DESIGN.md section 4).
 - [ ] **Step 2:** Run `npx vitest run tests/audit`. Expected: FAIL.
 - [ ] **Step 3:** Implement `audit()`. Record the session id in `meta.session` so a sign-in is logged once per session, not once per request.
 - [ ] **Step 4:** Run `npx vitest run`. Expected: all suites PASS.

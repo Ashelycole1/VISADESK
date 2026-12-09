@@ -199,7 +199,7 @@ Priority: **M** = MVP, **P2** = Phase 2, **P3** = Phase 3.
 - **Neon** for the database (Postgres), authentication (Neon Auth, managed Better Auth) and private image storage (Neon Object Storage, S3-compatible), in the `aws-eu-central-1` (Frankfurt) region.
 - **Resend (SMTP)** for sign-in codes, reminders and notifications, sender "Visa Updates".
 - Images are compressed in the browser before upload; only JPEG images are stored.
-- Full technical detail is in `TECHNICAL-DESIGN.md`; visual and interaction detail in `brand-ui.md`.
+- Full technical detail is in `TECHNICAL-DESIGN.md`; visual detail in `../DESIGN.md` and `brand-ui.md`.
 
 ## 8. Success Metrics
 
