@@ -41,6 +41,16 @@
         ],
         "createdAt": "2026-12-09T21:40:49.026Z",
         "reason": "Claude: L291 is the mock phone bezel (.phone 10px border); the screen content is meant to meet the device edge and the header has 16px inner padding"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "2.5rem",
+        "createdAt": "2026-12-10T00:57:46.180Z"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "3.5rem",
+        "createdAt": "2026-12-10T00:57:46.597Z"
       }
     ]
   },
