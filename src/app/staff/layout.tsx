@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { MobileNav } from "@/components/shell/MobileNav";
+import { CommandSearch } from "@/components/staff/CommandSearch";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
@@ -15,7 +16,12 @@ async function StaffShell({ children }: { children: React.ReactNode }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileNav user={user} counts={counts} />
-        <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10">{children}</main>
+        <main className="relative min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10">
+          <div className="absolute top-8 right-10 hidden md:block">
+            <CommandSearch />
+          </div>
+          {children}
+        </main>
       </div>
     </div>
   );
