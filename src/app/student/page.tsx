@@ -7,7 +7,9 @@ import { StatusTag } from "@/components/status/StatusTag";
 import { kampalaToday, passStatus } from "@/domain/status/rules";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
+import { passHistory } from "@/server/passes/passes";
 import { getProfile } from "@/server/student/profile";
+import { PassEntry } from "./pass-entry";
 
 const longDate = (d: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
@@ -15,6 +17,7 @@ const longDate = (d: string) =>
 async function Home() {
   const user = await requireRole("student");
   const profile = await getProfile(user.id, exec);
+  const current = profile ? ((await passHistory(profile.id, exec)).find((p) => p.current) ?? null) : null;
   const name = firstName(profile?.fullName ?? user.name);
 
   return (
@@ -49,8 +52,9 @@ async function Home() {
               <p className="mt-3 text-ink-2">
                 {profile.passExpiry
                   ? `Your pass ends on ${longDate(profile.passExpiry)}.`
-                  : "The office has not recorded your pass yet. Once they do, you will see its end date here and get reminders before it ends."}
+                  : "Tell us when your pass ends, so we can remind you before it does."}
               </p>
+              <PassEntry current={current ? { expiry: current.expiry, verified: current.verified } : null} />
               {profile.verification === "pending" && (
                 <p className="mt-3 rounded-lg bg-navy-50 px-3 py-2.5 text-sm text-ink-2">
                   Waiting for the office to confirm your student number. You can still get your documents ready.
