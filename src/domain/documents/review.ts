@@ -20,3 +20,13 @@ export function rejectionText(codes: readonly string[], note: string | null): st
   const extra = (note ?? "").trim();
   return [sentence, extra].filter(Boolean).join(" ");
 }
+
+/** "Waiting 3 days", for the review queue (FR-22). */
+export function waitingFor(uploadedAt: string, now: Date): string {
+  const mins = Math.floor((now.getTime() - new Date(uploadedAt).getTime()) / 60_000);
+  const unit = (n: number, w: string) => `Waiting ${n} ${w}${n === 1 ? "" : "s"}`;
+  if (mins >= 1440) return unit(Math.floor(mins / 1440), "day");
+  if (mins >= 60) return unit(Math.floor(mins / 60), "hour");
+  if (mins >= 1) return unit(mins, "minute");
+  return "Waiting under a minute";
+}

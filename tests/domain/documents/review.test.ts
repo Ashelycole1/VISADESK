@@ -15,3 +15,13 @@ test("reasons become one plain sentence for the student", () => {
 test("unknown codes are ignored", () => {
   expect(rejectionText(["nope", "too_dark"], null)).toBe("The photo is too dark.");
 });
+
+test("waiting time reads in the largest whole unit", async () => {
+  const { waitingFor } = await import("@/domain/documents/review");
+  const now = new Date("2026-12-10T12:00:00Z");
+  expect(waitingFor("2026-12-07T10:00:00Z", now)).toBe("Waiting 3 days");
+  expect(waitingFor("2026-12-09T11:00:00Z", now)).toBe("Waiting 1 day");
+  expect(waitingFor("2026-12-10T07:00:00Z", now)).toBe("Waiting 5 hours");
+  expect(waitingFor("2026-12-10T11:59:30Z", now)).toBe("Waiting under a minute");
+  expect(waitingFor("2026-12-10T11:48:00Z", now)).toBe("Waiting 12 minutes");
+});
