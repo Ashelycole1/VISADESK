@@ -6,3 +6,13 @@ for (const path of ["/staff", "/staff/queue", "/staff/admin/people", "/staff/adm
     await expect(page).toHaveURL(/\/sign-in$/);
   });
 }
+
+test("the email cron refuses callers without the secret", async ({ request }) => {
+  const res = await request.get("/api/cron/outbox", { headers: { authorization: "Bearer wrong" } });
+  expect(res.status()).toBe(404);
+});
+
+test("upload signing needs a session", async ({ request }) => {
+  const res = await request.post("/api/uploads/sign", { data: {}, maxRedirects: 0 });
+  expect(res.status()).not.toBe(200);
+});
