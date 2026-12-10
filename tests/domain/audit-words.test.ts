@@ -27,6 +27,8 @@ test.each([
   [{ action: "case.renew", meta: null }, "Recorded a pass as renewed"],
   [{ action: "case.close", meta: { reason: "Graduated" } }, "Closed a renewal: Graduated"],
   [{ action: "reminder.send", meta: { count: 3 } }, "Sent reminders to 3 students"],
+  [{ action: "report.export", meta: { name: "Overstaying students", rows: 4 } }, "Downloaded Overstaying students (4 rows)"],
+  [{ action: "settings.change", meta: { key: "Daily sending limit", from: "100", to: "150" } }, "Changed Daily sending limit from 100 to 150"],
   [{ action: "pass.edit", meta: null }, "pass.edit"],
 ])("%o reads as %s", (entry, words) => {
   expect(describeAudit(entry)).toBe(words);

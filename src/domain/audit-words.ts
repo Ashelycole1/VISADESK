@@ -53,6 +53,10 @@ export function describeAudit(e: { action: string; meta: Record<string, unknown>
       return `Closed a renewal: ${m.reason}`;
     case "reminder.send":
       return `Sent reminders to ${m.count} students`;
+    case "report.export":
+      return `Downloaded ${m.name} (${m.rows} rows)`;
+    case "settings.change":
+      return `Changed ${m.key} from ${m.from} to ${m.to}`;
     default:
       return e.action;
   }
