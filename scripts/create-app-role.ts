@@ -1,6 +1,7 @@
 /**
  * Creates the limited database role the app connects as (app_user) and grants it what it needs.
  * Run as the owner: `npm run db:app-role`. Prints only the role name, never the password.
+ * `--env-file=<path>` saves the connection string to another file (e.g. .env.production.local).
  * Safe to rerun: an existing role keeps its password and only gets its grants refreshed.
  *
  * Why SQL and not `neon roles create`: roles made by the Neon CLI/console join neon_superuser,
@@ -45,8 +46,9 @@ async function main() {
   const url = new URL(ownerUrl);
   url.username = ROLE;
   url.password = password;
-  if (process.argv.includes("--write-env")) {
-    const path = ".env.local";
+  const target = process.argv.find((a) => a.startsWith("--env-file="))?.slice("--env-file=".length);
+  if (process.argv.includes("--write-env") || target) {
+    const path = target ?? ".env.local";
     const lines = readFileSync(path, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("DATABASE_URL="));
     writeFileSync(path, [...lines, `DATABASE_URL=${url.toString()}`].join("\n") + "\n");
     console.log(`${ROLE} ready; DATABASE_URL updated in ${path}`);
