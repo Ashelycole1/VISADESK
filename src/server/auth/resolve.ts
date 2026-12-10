@@ -18,18 +18,19 @@ async function allowedDomains(exec: Exec): Promise<string[]> {
 
 /**
  * Maps a signed-in identity to the app's own user and role.
- * Staff are pre-created by an admin and matched by email; anyone else on an allowed domain becomes a student.
+ * Staff are pre-created by an admin and matched by email, on any domain (the admin vouched for them);
+ * anyone else must be on an allowed domain and becomes a student.
  * Refusals create nothing.
  */
 export async function resolveAppUser(s: AuthIdentity, { exec }: ResolveDeps): Promise<AppUser | Refusal> {
   const email = s.email.trim().toLowerCase();
-  if (!isAllowedEmail(email, await allowedDomains(exec))) return { refuse: "domain" };
-
   const { rows } = await exec(
     "SELECT id, email::text AS email, name, role, is_active, auth_user_id FROM users WHERE email = $1",
     [email],
   );
   const found = rows[0];
+  const isStaff = found && found.role !== "student";
+  if (!isStaff && !isAllowedEmail(email, await allowedDomains(exec))) return { refuse: "domain" };
   if (found) {
     if (!found.is_active) return { refuse: "inactive" };
     if (found.auth_user_id !== s.authUserId) {

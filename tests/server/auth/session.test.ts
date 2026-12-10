@@ -54,3 +54,14 @@ test("a switched-off account is refused", async () => {
   await exec("insert into users (auth_user_id, email, role, name, is_active) values ('x', 'old@cavendish.ac.ug', 'officer', 'Old', false)");
   expect(await resolveAppUser(session("old@cavendish.ac.ug"), deps())).toEqual({ refuse: "inactive" });
 });
+
+test("an admin-created staff account outside the university domain can sign in", async () => {
+  await exec("insert into users (auth_user_id, email, role, name) values ('pending:ops@example.com', 'ops@example.com', 'admin', 'Ops')");
+  const user = await resolveAppUser(session("ops@example.com", "auth-ops"), deps());
+  expect(user).toMatchObject({ email: "ops@example.com", role: "admin" });
+});
+
+test("an outside-domain student account is still refused", async () => {
+  await exec("insert into users (auth_user_id, email, role, name) values ('x', 'kid@example.com', 'student', 'Kid')");
+  expect(await resolveAppUser(session("kid@example.com"), deps())).toEqual({ refuse: "domain" });
+});
