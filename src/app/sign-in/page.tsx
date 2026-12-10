@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
+import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -22,7 +24,9 @@ export default function SignInPage() {
         <div className="w-full max-w-sm">
           <h1 className="font-display text-3xl text-ink">Sign in</h1>
           <p className="mt-2 text-muted">Use your Cavendish email address.</p>
-          {/* Task 6 adds Google sign-in and the email-code form here. */}
+          <Suspense>
+            <SignInForm />
+          </Suspense>
         </div>
       </section>
     </main>
