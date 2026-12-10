@@ -1,8 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { sql } from "@/db/client";
-import { auth } from "./neon";
+import { getSql } from "@/db/client";
+import { getAuth } from "./neon";
 import { resolveAppUser, type AppUser, type AuthIdentity } from "./resolve";
 import { homeFor, type Role } from "./route";
 
@@ -11,13 +11,13 @@ export type { AppUser, Role };
 /** The signed-in identity from Neon Auth, or null. */
 export async function getSession(): Promise<AuthIdentity | null> {
   await connection(); // per-request: never prerender a session lookup
-  const { data } = await auth.getSession();
+  const { data } = await getAuth().getSession();
   const user = data?.user;
   if (!user?.email) return null;
   return { authUserId: user.id, email: user.email, name: user.name ?? "" };
 }
 
-const exec = async (text: string, params?: unknown[]) => ({ rows: (await sql.query(text, params)) as Record<string, unknown>[] });
+const exec = async (text: string, params?: unknown[]) => ({ rows: (await getSql().query(text, params)) as Record<string, unknown>[] });
 
 /** The app user for this request. Anonymous → /sign-in; refused → signed out with a plain reason. */
 export async function requireUser(): Promise<AppUser> {
