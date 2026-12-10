@@ -1,5 +1,6 @@
 import { actionNeeded, reminderStatus, type RunwayGroup } from "@/domain/cases/rules";
 import { checklist, requiredSlots, type ChecklistItem } from "@/domain/documents/checklist";
+import { PENALTY_USD_PER_DAY } from "@/domain/policy";
 import type { Validity } from "@/domain/status/rules";
 import { audit } from "@/server/audit/audit";
 import type { AppUser } from "@/server/auth/resolve";
@@ -131,6 +132,8 @@ export type Overview = {
   oldestWaitingSince: string | null;
   urgentNoCase: number;
   emailsToday: { sent: number; cap: number };
+  pipeline: Record<"not_started" | "documents_pending" | "under_review" | "ready" | "submitted", number>;
+  overstay: { students: number; penaltyUsd: number; longest: { name: string; days: number } | null };
 };
 
 /** The numbers under the expiry runway (FR-27). */
@@ -147,7 +150,26 @@ export async function overviewData(exec: Exec, cap: number): Promise<Overview> {
                   AND sent_at >= (date_trunc('day', now() AT TIME ZONE 'Africa/Kampala') AT TIME ZONE 'Africa/Kampala'))::int AS sent_today`,
     )
   ).rows[0];
+  const pipeline: Overview["pipeline"] = { not_started: 0, documents_pending: 0, under_review: 0, ready: 0, submitted: 0 };
+  for (const c of (await exec(`SELECT case_status, count(*)::int AS n FROM student_status GROUP BY case_status`)).rows) {
+    if (String(c.case_status) in pipeline) pipeline[c.case_status as keyof typeof pipeline] = Number(c.n);
+  }
+  const over = (
+    await exec(
+      `SELECT count(*)::int AS n, COALESCE(sum(st.overstay_days), 0)::int AS days,
+              (SELECT s2.full_name FROM student_status x JOIN students s2 ON s2.id = x.student_id
+                WHERE x.validity = 'expired' ORDER BY x.overstay_days DESC, s2.full_name LIMIT 1) AS longest_name,
+              max(st.overstay_days)::int AS longest_days
+         FROM student_status st WHERE st.validity = 'expired'`,
+    )
+  ).rows[0];
   return {
+    pipeline,
+    overstay: {
+      students: Number(over.n),
+      penaltyUsd: Number(over.days) * PENALTY_USD_PER_DAY,
+      longest: over.longest_name == null ? null : { name: String(over.longest_name), days: Number(over.longest_days) },
+    },
     runway,
     photosWaiting: Number(r.waiting),
     oldestWaitingSince: r.oldest == null ? null : new Date(r.oldest as string).toISOString(),

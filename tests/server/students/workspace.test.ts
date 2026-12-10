@@ -76,6 +76,8 @@ test("overview: runway groups, waiting photos and urgent students with no case",
   expect(o.photosWaiting).toBe(1);
   expect(o.urgentNoCase).toBe(1);
   expect(o.emailsToday).toEqual({ sent: 0, cap: 100 });
+  expect(o.pipeline).toEqual({ not_started: 5, documents_pending: 0, under_review: 0, ready: 0, submitted: 0 });
+  expect(o.overstay).toEqual({ students: 1, penaltyUsd: 180, longest: { name: "Mohamed Abdi Hassan", days: 9 } });
 });
 
 test("action needed lists who and why, most urgent first", async () => {
