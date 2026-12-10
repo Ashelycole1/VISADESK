@@ -11,8 +11,8 @@ export function PassEntry({ current }: { current: { expiry: string; verified: bo
   if (current?.verified) return null;
   if (!editing) {
     return (
-      <p className="mt-3 rounded-lg bg-navy-50 px-3 py-2.5 text-sm text-ink-2">
-        Not verified yet. The office checks this date against the photo of your visa page.{" "}
+      <p className="mt-3 text-sm text-ink-2 first:mt-0">
+        The office checks this date against the photo of your visa page.{" "}
         <button type="button" onClick={() => setEditing(true)} className="font-medium text-navy underline underline-offset-4">
           Change the date
         </button>
@@ -21,7 +21,7 @@ export function PassEntry({ current }: { current: { expiry: string; verified: bo
   }
   return (
     <form
-      className="mt-4 grid gap-2"
+      className="mt-4 grid gap-2 first:mt-0"
       onSubmit={(e) => {
         e.preventDefault();
         const expiry = String(new FormData(e.currentTarget).get("expiry"));

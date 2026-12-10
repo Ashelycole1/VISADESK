@@ -3,16 +3,14 @@ import { Suspense } from "react";
 import { CircleAlert, IdCard, Upload } from "lucide-react";
 import { StudentHeader } from "@/components/shell/StudentHeader";
 import { firstName } from "@/components/shell/initials";
-import { StatusTag } from "@/components/status/StatusTag";
-import { kampalaToday, passStatus } from "@/domain/status/rules";
+import { PassCountdown } from "@/components/status/PassCountdown";
+import { countdown } from "@/domain/status/countdown";
+import { kampalaToday } from "@/domain/status/rules";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
 import { passHistory } from "@/server/passes/passes";
 import { getProfile } from "@/server/student/profile";
 import { PassEntry } from "./pass-entry";
-
-const longDate = (d: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
 async function Home() {
   const user = await requireRole("student");
@@ -23,7 +21,7 @@ async function Home() {
   return (
     <>
       <StudentHeader user={user} title={`Hello, ${name}`} />
-      <div className="mx-auto -mt-3 grid max-w-xl gap-4 px-4">
+      <div className="mx-auto mt-5 grid max-w-xl gap-4 px-4">
         {!profile ? (
           <section aria-labelledby="start-h" className="rounded-2xl border border-line bg-white p-5">
             <h2 id="start-h" className="font-display text-lg text-ink">
@@ -42,32 +40,28 @@ async function Home() {
           </section>
         ) : (
           <>
-            <section aria-labelledby="pass-h" className="rounded-2xl border border-line bg-white p-5">
-              <h2 id="pass-h" className="text-sm text-muted">
-                Your student pass
-              </h2>
-              <div className="mt-2">
-                <StatusTag status={passStatus(profile.passExpiry, kampalaToday())} />
-              </div>
-              <p className="mt-3 text-ink-2">
-                {profile.passExpiry
-                  ? `Your pass ends on ${longDate(profile.passExpiry)}.`
-                  : "Tell us when your pass ends, so we can remind you before it does."}
-              </p>
-              <PassEntry current={current ? { expiry: current.expiry, verified: current.verified } : null} />
-              {profile.verification === "pending" && (
-                <p className="mt-3 rounded-lg bg-navy-50 px-3 py-2.5 text-sm text-ink-2">
-                  Waiting for the office to confirm your student number. You can still get your documents ready.
-                </p>
-              )}
-              {profile.passportWarning && (
-                <p className="mt-3 flex gap-2 rounded-lg bg-amber-bg px-3 py-2.5 text-sm text-amber">
-                  <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  Your passport ends less than six months after your pass. Renew your passport first, or Immigration may refuse the
-                  renewal.
-                </p>
-              )}
-            </section>
+            <PassCountdown
+              c={countdown({ expiry: profile.passExpiry, issue: current?.issue, durationMonths: current?.durationMonths }, kampalaToday())}
+              expiry={profile.passExpiry}
+              verified={Boolean(current?.verified)}
+            />
+            {(!current?.verified || profile.verification === "pending" || profile.passportWarning) && (
+              <section aria-label="About your pass" className="rounded-2xl border border-line bg-white p-5 empty:hidden">
+                <PassEntry current={current ? { expiry: current.expiry, verified: current.verified } : null} />
+                {profile.verification === "pending" && (
+                  <p className="mt-3 rounded-lg bg-navy-50 px-3 py-2.5 text-sm text-ink-2 first:mt-0">
+                    Waiting for the office to confirm your student number. You can still get your documents ready.
+                  </p>
+                )}
+                {profile.passportWarning && (
+                  <p className="mt-3 flex gap-2 rounded-lg bg-amber-bg px-3 py-2.5 text-sm text-amber first:mt-0">
+                    <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    Your passport ends less than six months after your pass. Renew your passport first, or Immigration may refuse the
+                    renewal.
+                  </p>
+                )}
+              </section>
+            )}
             <nav aria-label="Next steps" className="grid grid-cols-2 gap-3">
               <Link href="/student/documents" className="flex min-h-24 flex-col justify-between rounded-2xl border border-line bg-white p-4">
                 <Upload aria-hidden="true" className="size-[22px] text-navy" strokeWidth={1.75} />
