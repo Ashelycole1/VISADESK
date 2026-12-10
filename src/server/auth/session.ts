@@ -1,7 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { getSql } from "@/db/client";
+import { cache } from "react";
+import { exec } from "@/server/db-exec";
 import { recordRefusal, recordSignIn } from "@/server/audit/audit";
 import { getAuth } from "./neon";
 import { resolveAppUser, type AppUser, type AuthIdentity } from "./resolve";
@@ -18,10 +19,8 @@ export async function getSession(): Promise<(AuthIdentity & { sessionId: string 
   return { authUserId: user.id, email: user.email, name: user.name ?? "", sessionId: data?.session?.id ?? "" };
 }
 
-const exec = async (text: string, params?: unknown[]) => ({ rows: (await getSql().query(text, params)) as Record<string, unknown>[] });
-
 /** The app user for this request. Anonymous → /sign-in; refused → signed out with a plain reason. */
-export async function requireUser(): Promise<AppUser> {
+export const requireUser = cache(async (): Promise<AppUser> => {
   const session = await getSession();
   if (!session) redirect("/sign-in");
   const result = await resolveAppUser(session, { exec });
@@ -31,7 +30,7 @@ export async function requireUser(): Promise<AppUser> {
   }
   if (session.sessionId) await recordSignIn(result, session.sessionId, exec);
   return result;
-}
+});
 
 /** Like requireUser, but sends people with another role to their own home. */
 export async function requireRole(...roles: Role[]): Promise<AppUser> {
