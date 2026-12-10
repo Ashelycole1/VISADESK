@@ -1,11 +1,20 @@
 import "server-only";
 import { createNeonAuth } from "@neon/auth/next/server";
 
-/** The only place the Neon Auth server SDK is configured. */
-export const auth = createNeonAuth({
-  baseUrl: required("NEON_AUTH_BASE_URL"),
-  cookies: { secret: required("NEON_AUTH_COOKIE_SECRET") },
-});
+type NeonAuth = ReturnType<typeof createNeonAuth>;
+let instance: NeonAuth | undefined;
+
+/**
+ * The only place the Neon Auth server SDK is configured. Built on first use, not at import,
+ * so `next build` never needs auth secrets.
+ */
+export function getAuth(): NeonAuth {
+  instance ??= createNeonAuth({
+    baseUrl: required("NEON_AUTH_BASE_URL"),
+    cookies: { secret: required("NEON_AUTH_COOKIE_SECRET") },
+  });
+  return instance;
+}
 
 function required(name: string): string {
   const value = process.env[name];
