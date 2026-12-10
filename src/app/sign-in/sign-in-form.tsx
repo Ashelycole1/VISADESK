@@ -42,7 +42,7 @@ export function SignInForm() {
     setBusy(true);
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email: address, type: "sign-in" });
     setBusy(false);
-    if (error) return setError("We could not send a code. Wait a minute and try again.");
+    if (error) return setError(error.status === 429 ? "Too many codes asked for. Wait an hour, then try again." : "We could not send a code. Wait a minute and try again.");
     setEmail(address);
     setStep("code");
   }
