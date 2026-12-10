@@ -127,11 +127,22 @@ ${b.stage !== undefined ? journeyHtml(b.stage) : ""}
 const OPEN_STEPS = ["Open Visa Desk on your phone.", "Go to Documents and take a photo of each item on the list.", "Wait for the office to check them. You get an email for each one."];
 
 export function renderEmail<T extends TemplateName>(template: T, data: TemplateData[T], { appUrl }: { appUrl: string }): RenderedEmail {
+  return layout(bodyFor(template, data), appUrl);
+}
+
+export type MessageSummary = { title: string; label: string; value: string; detail: string; tone: keyof typeof TONES; href: string | null };
+
+/** The same message as a short card for the student's in-app Messages list. */
+export function summarizeEmail<T extends TemplateName>(template: T, data: TemplateData[T]): MessageSummary {
+  const b = bodyFor(template, data);
+  return { title: b.headline, label: b.fact.label, value: b.fact.value, detail: b.fact.note ?? b.paragraphs[0] ?? "", tone: b.fact.tone, href: b.action?.path ?? null };
+}
+
+function bodyFor<T extends TemplateName>(template: T, data: TemplateData[T]): Body {
   const d = data as Partial<{ name: string; document: string; reason: string; date: string; expiry: string; status: string; code: string; minutes: number }>;
   switch (template) {
     case "doc_rejected":
-      return layout(
-        {
+      return {
           subject: `Retake your ${d.document} photo`,
           preview: `The office needs a new photo of your ${d.document}. ${d.reason}`,
           headline: `Retake your ${d.document} photo`,
@@ -140,12 +151,9 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           paragraphs: ["Take the photo again in Visa Desk. The office checks it as soon as it arrives."],
           action: { label: "Retake the photo", path: "/student/documents" },
           stage: 1,
-        },
-        appUrl,
-      );
+        };
     case "doc_approved":
-      return layout(
-        {
+      return {
           subject: `Your ${d.document} photo is approved`,
           preview: `Your ${d.document} photo is approved. You do not need to send it again.`,
           headline: "One more document approved",
@@ -154,12 +162,9 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           paragraphs: ["You do not need to send this one again. Keep sending the rest of the list."],
           action: { label: "See your documents", path: "/student/documents" },
           stage: 1,
-        },
-        appUrl,
-      );
+        };
     case "all_approved":
-      return layout(
-        {
+      return {
           subject: "All your documents are approved",
           preview: "Every photo on your list is approved. The office now prepares your application.",
           headline: "Your documents are complete",
@@ -168,12 +173,9 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           paragraphs: ["The office will now prepare your application to Immigration and will tell you if you need to visit."],
           action: { label: "Open Visa Desk", path: "/student" },
           stage: 2,
-        },
-        appUrl,
-      );
+        };
     case "case_submitted":
-      return layout(
-        {
+      return {
           subject: "Your renewal is with Immigration",
           preview: `The office handed your application to Immigration on ${d.date}.`,
           headline: "Your renewal is with Immigration",
@@ -182,12 +184,9 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           paragraphs: [`The office handed your application to Immigration on ${d.date}. We will tell you as soon as your new pass is ready.`, "Keep your passport with you in case Immigration asks to see it."],
           action: { label: "Open Visa Desk", path: "/student" },
           stage: 2,
-        },
-        appUrl,
-      );
+        };
     case "renewed":
-      return layout(
-        {
+      return {
           subject: `Your student pass is renewed until ${d.expiry}`,
           preview: `Immigration renewed your student pass. It now ends on ${d.expiry}.`,
           headline: "Your student pass is renewed",
@@ -196,12 +195,9 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           paragraphs: ["Immigration renewed your student pass. We will remind you 90 days before it ends."],
           action: { label: "See your pass", path: "/student" },
           stage: 4,
-        },
-        appUrl,
-      );
+        };
     case "reminder":
-      return layout(
-        {
+      return {
           subject: "Your student pass ends soon: send your documents",
           preview: d.status!,
           headline: "Time to renew your student pass",
@@ -211,12 +207,9 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           steps: OPEN_STEPS,
           action: { label: "Send your documents", path: "/student/documents" },
           stage: 0,
-        },
-        appUrl,
-      );
+        };
     case "sign_in_code":
-      return layout(
-        {
+      return {
           subject: `${d.code} is your Visa Desk sign-in code`,
           preview: `Your sign-in code is ${d.code}. It works for ${d.minutes} minutes.`,
           headline: "Your sign-in code",
@@ -226,9 +219,7 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
             "If you did not ask for this code, ignore this email. Nobody can sign in without it. The office will never ask you for this code.",
           ],
           why: "You get this email because someone asked to sign in to Visa Desk with this address.",
-        },
-        appUrl,
-      );
+        };
   }
   throw new Error(`Unknown template ${template}`);
 }
