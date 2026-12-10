@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders({ storage: process.env.AWS_ENDPOINT_URL_S3, sentry, dev: process.env.NODE_ENV !== "production" }),
       },
+      {
+        // Listed last so it wins: the student pages take photos, and the iPhone (HEIC) converter needs eval.
+        source: "/student/:path*",
+        headers: securityHeaders({ storage: process.env.AWS_ENDPOINT_URL_S3, sentry, dev: process.env.NODE_ENV !== "production", photoConversion: true }),
+      },
     ];
   },
   partialPrefetching: true,

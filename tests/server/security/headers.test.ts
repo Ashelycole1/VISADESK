@@ -31,3 +31,10 @@ test("the other security headers", () => {
   expect(get(h, "Permissions-Policy")).toBe("camera=(self), microphone=(), geolocation=()");
   expect(get(h, "X-Frame-Options")).toBe("DENY");
 });
+
+test("the photo pages may evaluate code, for the iPhone HEIC converter; nothing else changes", () => {
+  const strict = get(securityHeaders({}), "Content-Security-Policy");
+  const photos = get(securityHeaders({ photoConversion: true }), "Content-Security-Policy");
+  expect(directive(photos, "script-src")).toBe("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+  expect(photos.replace(" 'unsafe-eval'", "")).toBe(strict);
+});

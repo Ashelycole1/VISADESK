@@ -9,14 +9,15 @@ const origin = (url?: string) => {
 /**
  * Security headers for every response (TECHNICAL-DESIGN section 12).
  * No CSP nonce: nonces would make every page dynamic under cacheComponents, so inline scripts are allowed instead.
+ * photoConversion: the student pages that take photos load heic2any, which compiles its decoder with `new Function`.
  */
-export function securityHeaders(env: { storage?: string; sentry?: string; dev?: boolean }): { key: string; value: string }[] {
+export function securityHeaders(env: { storage?: string; sentry?: string; dev?: boolean; photoConversion?: boolean }): { key: string; value: string }[] {
   const storage = origin(env.storage);
   const sentry = origin(env.sentry);
   const list = (...items: (string | null | false | undefined)[]) => items.filter(Boolean).join(" ");
   const csp = [
     "default-src 'self'",
-    `script-src ${list("'self'", "'unsafe-inline'", env.dev && "'unsafe-eval'")}`,
+    `script-src ${list("'self'", "'unsafe-inline'", (env.dev || env.photoConversion) && "'unsafe-eval'")}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${list("'self'", "data:", "blob:", storage)}`,
     "font-src 'self'",
