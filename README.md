@@ -467,21 +467,35 @@ flowchart LR
 <summary><b>First deployment, step by step</b></summary>
 
 1. Import the GitHub repository in Vercel. The framework (Next.js) and the build command are read from `vercel.json`.
-2. Under **Integrations**, add **Neon** and link the Visa Desk project. Vercel then gets `DATABASE_URL` for production and a separate database branch for every preview.
-3. Under **Settings → Environment Variables**, add the rest from [`.env.example`](.env.example):
+2. Under **Integrations**, add **Neon** and link the Visa Desk project. Vercel then gets `DATABASE_URL` (the owner role) for production.
+3. Provision the production branch and its limited database role (run once, as the owner):
 
-   | Variable | Production | Preview |
-   |---|---|---|
-   | `DATABASE_URL`, `DATABASE_URL_OWNER` | Neon integration | Neon integration (per branch) |
-   | `NEON_AUTH_BASE_URL` | from `neon env pull` | from the preview branch |
-   | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | from `neon env pull` | from the preview branch |
-   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Resend SMTP key | same, or leave empty to log emails only |
-   | `MAIL_FROM_NAME`, `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP` | `Visa Updates`, `visaupdates@…`, `dos@cavendish.ac.ug`, `100` | same |
-   | `CRON_SECRET` | a long random string | a different one |
+   ```bash
+   neon config apply --branch main                       # auth + private bucket
+   neon env pull --branch main --file .env.production.local
+   # copy DATABASE_URL to DATABASE_URL_OWNER in that file, then:
+   npx tsx --env-file=.env.production.local scripts/db.ts migrate
+   npx tsx --env-file=.env.production.local scripts/db.ts seed
+   npx tsx --env-file=.env.production.local scripts/create-app-role.ts --env-file=.env.production.local
+   ```
 
-4. Run the migrations against production once: `DATABASE_URL_OWNER=… npm run db:migrate && npm run db:seed`.
-5. In Neon Auth, add the production URL to the trusted domains and set the Google OAuth redirect to `https://<your-domain>/api/auth/callback/google`.
+4. Under **Settings → Environment Variables** (Production), add the rest from [`.env.example`](.env.example):
+
+   | Variable | Where it comes from |
+   |---|---|
+   | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | the Neon integration (owner role, used only as a fallback) |
+   | `APP_DATABASE_URL` | `.env.production.local` after step 3 (limited `app_user` role; mark it sensitive) |
+   | `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` | `.env.production.local` |
+   | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | `.env.production.local` (mark the keys sensitive) |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | `smtp.resend.com`, `587`, `resend`, your Resend API key |
+   | `MAIL_FROM_NAME`, `MAIL_FROM_ADDRESS`, `MAIL_REPLY_TO`, `EMAIL_DAILY_CAP` | `Visa Updates`, `visaupdates@…`, `dos@cavendish.ac.ug`, `100` |
+   | `CRON_SECRET` | a long random string |
+
+5. Trust the production addresses in Neon sign-in: `neon neon-auth domain add https://<your-domain> --branch main`. For Google sign-in with your own OAuth app, set its redirect to `{NEON_AUTH_BASE_URL}/callback/google`.
 6. Deploy. The daily reminder job (06:00 Kampala) is added to `vercel.json` in Phase 2.
+
+> [!CAUTION]
+> `vercel link` and `vercel env pull` overwrite `.env.local` with Vercel's settings, which point at production. Afterwards run `neon env pull --branch dev --file .env.local` to get your dev settings back.
 
 </details>
 
