@@ -24,7 +24,7 @@ export function SignInForm() {
   async function google() {
     setError(null);
     setBusy(true);
-    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+    const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/home" });
     if (error) {
       setError("Google sign-in did not start. Try again, or get a code by email.");
       setBusy(false);
@@ -56,7 +56,7 @@ export function SignInForm() {
       setBusy(false);
       return setError("That code did not work. Check it, or send a new one.");
     }
-    router.replace("/");
+    router.replace("/home");
     router.refresh();
   }
 

@@ -1,18 +1,21 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/server/auth/session";
-import { homeFor } from "@/server/auth/route";
+import { getSession } from "@/server/auth/session";
+import { Landing } from "@/components/landing/landing";
 
-async function SendHome(): Promise<null> {
-  const user = await requireUser();
-  redirect(homeFor(user.role));
+/** Signed-in people go straight to their own area; everyone else reads the notice. */
+async function SendSignedInHome(): Promise<null> {
+  if (await getSession()) redirect("/home");
+  return null;
 }
 
-/** Sends each signed-in person to their own home. */
-export default function Home() {
+export default function Page() {
   return (
-    <Suspense>
-      <SendHome />
-    </Suspense>
+    <>
+      <Suspense>
+        <SendSignedInHome />
+      </Suspense>
+      <Landing />
+    </>
   );
 }

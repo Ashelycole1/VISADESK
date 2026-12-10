@@ -3,7 +3,7 @@ import { auth } from "@/server/auth/neon";
 // Only checks that a session exists. Roles are checked in server code (requireRole).
 export default auth.middleware({
   loginUrl: "/sign-in",
-  publicRoutes: ["/sign-in", "/sign-out"],
+  publicRoutes: ["/", "/sign-in", "/sign-out"],
 });
 
 export const config = {
