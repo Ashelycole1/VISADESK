@@ -1,6 +1,7 @@
 import iso from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 import worldCountries from "world-countries";
+import { DOCUMENT_TYPES, FEE_EXEMPT, FEE_USD, OVERDUE_EVERY_DAYS, PENALTY_USD_PER_DAY, REMINDER_DAYS } from "@/domain/policy";
 
 /** Runs one parameterised statement. Fits PGlite's query() and the Neon driver's query(). */
 export type Exec = (sql: string, params?: unknown[]) => Promise<{ rows: any[] }>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -9,24 +10,11 @@ iso.registerLocale(en);
 
 /** Citizens are not tracked. */
 const NOT_SELECTABLE = new Set(["UG"]);
-/** Default fee exemptions (editable in Settings later): Burundi, Kenya, Rwanda, South Sudan, Tanzania. */
-const FEE_EXEMPT = new Set(["BI", "KE", "RW", "SS", "TZ"]);
-
-const DOCUMENT_TYPES = [
-  { code: "visa_page", label: "Current visa or student pass page", hint: "The page with your current pass and its end date", pages: 1, appliesTo: "all" },
-  { code: "passport_data", label: "Passport data page", hint: "The page with your photo and passport number", pages: 1, appliesTo: "all" },
-  { code: "student_id", label: "Student ID card", hint: "Front of the card", pages: 1, appliesTo: "all" },
-  { code: "proof_of_registration", label: "Proof of Registration", hint: "Current semester, stamped by the Registrar", pages: 1, appliesTo: "all" },
-  { code: "admission_letter", label: "Admission letter", hint: "Both pages of your acceptance letter", pages: 2, appliesTo: "all" },
-  { code: "fees_statement", label: "Fees statement", hint: "Tuition statement from Accounts", pages: 1, appliesTo: "all" },
-  { code: "exam_results", label: "Exam results", hint: "Stamped results from last semester", pages: 1, appliesTo: "continuing" },
-] as const;
-
 export const DEFAULT_SETTINGS: Record<string, unknown> = {
-  reminder_days: [90, 60, 30, 14, 7, 0],
-  overdue_every_days: 7,
-  fee_usd: 100,
-  penalty_usd_per_day: 20,
+  reminder_days: [...REMINDER_DAYS],
+  overdue_every_days: OVERDUE_EVERY_DAYS,
+  fee_usd: FEE_USD,
+  penalty_usd_per_day: PENALTY_USD_PER_DAY,
   allowed_domains: ["cavendish.ac.ug"],
   email_daily_cap: 100,
   reply_to: "dos@cavendish.ac.ug",
@@ -62,7 +50,7 @@ export async function seed(exec: Exec): Promise<void> {
       countries.map((c) => c.name),
       countries.map((c) => c.demonym),
       countries.map((c) => c.region),
-      countries.map((c) => FEE_EXEMPT.has(c.code)),
+      countries.map((c) => c.code in FEE_EXEMPT),
       countries.map((c) => !NOT_SELECTABLE.has(c.code)),
     ],
   );
