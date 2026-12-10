@@ -1,6 +1,18 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { requireUser } from "@/server/auth/session";
+import { homeFor } from "@/server/auth/route";
 
-// Task 6 replaces this with a redirect by role.
+async function SendHome(): Promise<null> {
+  const user = await requireUser();
+  redirect(homeFor(user.role));
+}
+
+/** Sends each signed-in person to their own home. */
 export default function Home() {
-  redirect("/sign-in");
+  return (
+    <Suspense>
+      <SendHome />
+    </Suspense>
+  );
 }
