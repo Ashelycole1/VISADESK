@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
-import type { PGlite } from "@electric-sql/pglite";
+import type { PGliteInterface as PGlite } from "@electric-sql/pglite";
 import { freshDb } from "./harness";
 import { searchCountries, seed, type Exec } from "@/db/seed";
 
