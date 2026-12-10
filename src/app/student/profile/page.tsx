@@ -31,7 +31,7 @@ async function Profile() {
   return (
     <>
       <StudentHeader user={user} title={profile ? "Your profile" : "Fill in your profile"} />
-      <div className="mx-auto -mt-3 max-w-xl px-4">
+      <div className="mx-auto mt-5 max-w-xl px-4">
         <ProfileForm countries={countries} initial={initial} email={user.email} isNew={!profile} />
       </div>
     </>

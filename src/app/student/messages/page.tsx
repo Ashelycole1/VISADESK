@@ -29,8 +29,8 @@ export default function Page() {
               </span>
               <h2 className="mt-4 font-display text-lg text-ink">No messages yet</h2>
               <p className="mx-auto mt-1.5 max-w-[38ch] text-ink-2">
-                When the office checks your documents or updates your pass, their messages appear here. You also get each one by email at{" "}
-                <span className="font-medium break-all text-ink">{user.email}</span>.
+                When the office checks your documents or updates your pass, their messages appear here. You also get each one by email at
+                <span className="mt-1 block font-medium [overflow-wrap:anywhere] text-ink">{user.email}</span>
               </p>
             </section>
           );

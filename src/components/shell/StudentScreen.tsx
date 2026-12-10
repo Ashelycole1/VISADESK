@@ -8,7 +8,7 @@ async function Screen({ title, render }: { title: string; render: (user: AppUser
   return (
     <>
       <StudentHeader user={user} title={title} />
-      <div className="mx-auto -mt-3 grid max-w-xl gap-4 px-4">{await render(user)}</div>
+      <div className="mx-auto mt-5 grid max-w-xl gap-4 px-4">{await render(user)}</div>
     </>
   );
 }
