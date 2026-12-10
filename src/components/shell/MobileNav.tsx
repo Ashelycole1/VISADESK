@@ -27,7 +27,7 @@ export function MobileNav({ user, counts }: { user: AppUser; counts: { queue?: n
       >
         <Menu aria-hidden="true" className="size-[22px]" strokeWidth={1.75} />
       </button>
-      <Image src="/brand/cuu-crest.svg" alt="Cavendish University Uganda" width={28} height={28} className="h-7 w-auto" />
+      <Image loading="eager" src="/brand/cuu-crest.svg" alt="Cavendish University Uganda" width={28} height={28} className="h-7 w-auto" />
       <span className="font-display">Visa Desk</span>
 
       <dialog

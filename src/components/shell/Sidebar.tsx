@@ -132,10 +132,10 @@ export function Sidebar({
     >
       <div className={`mb-6 flex items-center gap-3 ${collapsed ? "justify-center" : "px-1.5"}`}>
         {collapsed ? (
-          <Image src="/brand/cuu-crest.svg" alt="Cavendish University Uganda" width={32} height={32} className="h-8 w-auto" />
+          <Image loading="eager" src="/brand/cuu-crest.svg" alt="Cavendish University Uganda" width={32} height={32} className="h-8 w-auto" />
         ) : (
           <>
-            <Image src="/brand/cuu-logo.svg" alt="Cavendish University Uganda" width={120} height={44} className="h-9 w-auto" />
+            <Image loading="eager" src="/brand/cuu-logo.svg" alt="Cavendish University Uganda" width={120} height={44} className="h-9 w-auto" />
             <span className="border-l border-white/25 pl-3 font-display text-base whitespace-nowrap text-white">Visa Desk</span>
           </>
         )}

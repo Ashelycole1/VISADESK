@@ -8,7 +8,7 @@ export function StudentHeader({ user, title }: { user: AppUser; title: string })
   return (
     <header className="bg-navy px-5 pt-4 pb-6 text-white">
       <div className="mx-auto flex max-w-xl items-center gap-2.5">
-        <Image src="/brand/cuu-crest.svg" alt="Cavendish University Uganda" width={30} height={30} className="h-[30px] w-auto" />
+        <Image loading="eager" src="/brand/cuu-crest.svg" alt="Cavendish University Uganda" width={30} height={30} className="h-[30px] w-auto" />
         <span className="font-display text-base">Visa Desk</span>
         <Link
           href="/student/profile"
