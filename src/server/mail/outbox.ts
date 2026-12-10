@@ -12,7 +12,7 @@ const KAMPALA = 3 * 3_600_000; // UTC+3, no daylight saving
 /** Queue an email. Priority 1 events, 2 reminders, 3 digests (FR-40b). A delay leaves room for undo. */
 export async function enqueue<T extends TemplateName>(
   exec: Exec,
-  e: { to: string; template: T; data: TemplateData[T]; priority: 1 | 2 | 3; delaySeconds?: number },
+  e: { to: string; template: T; data: TemplateData[T] & { ref?: string }; priority: 1 | 2 | 3; delaySeconds?: number },
 ): Promise<string> {
   const { rows } = await exec(
     `INSERT INTO email_outbox (to_email, template, data, priority, not_before)
