@@ -59,6 +59,24 @@
           "src/components/landing/landing.tsx"
         ],
         "reason": "Claude: Persuade display headline on the public landing page, contract 40-56px; app UI keeps the DESIGN.md ramp (max 34px)"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "10px",
+        "files": [
+          "src/components/shell/Sidebar.tsx"
+        ],
+        "createdAt": "2026-12-10T09:18:23.415055Z",
+        "reason": "Claude: count badge on the collapsed icon rail, from docs/prototype .collapsed .nav .count"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "11px",
+        "files": [
+          "src/components/shell/TabBar.tsx"
+        ],
+        "createdAt": "2026-12-10T09:18:23.415055Z",
+        "reason": "Claude: student tab bar labels, from docs/prototype .tabbar button"
       }
     ]
   },
