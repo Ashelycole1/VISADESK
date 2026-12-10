@@ -25,7 +25,7 @@ async function main() {
   try {
     const { rows } = await pool.query("SELECT value FROM settings WHERE key = 'allowed_domains'");
     const domains = (rows[0]?.value as string[] | undefined) ?? ["cavendish.ac.ug"];
-    if (!isAllowedEmail(email, domains)) throw new Error(`${email} is not on an allowed domain (${domains.join(", ")})`);
+    if (!process.argv.includes("--any-domain") && !isAllowedEmail(email, domains)) throw new Error(`${email} is not on an allowed domain (${domains.join(", ")})`);
     const result = await pool.query(
       `INSERT INTO users (auth_user_id, email, role, name) VALUES ($1, $2, $3, $4)
        ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role, name = EXCLUDED.name, is_active = true
