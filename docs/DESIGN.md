@@ -28,6 +28,12 @@ colors:
   grey: "#475467"
   grey-bg: "#F2F4F7"
 typography:
+  headline:
+    fontFamily: "Montserrat, system-ui, sans-serif"
+    fontSize: "56px"
+    fontWeight: 700
+    lineHeight: "60px"
+    letterSpacing: "-0.02em"
   display:
     fontFamily: "Montserrat, system-ui, sans-serif"
     fontSize: "30px"
@@ -192,7 +198,7 @@ Reference implementation: `prototype/index.html`. Technical architecture lives i
 
 - **Montserrat 700** for headings, page titles, big numbers and the "Visa Desk" wordmark. It is Cavendish's heading face. Letter-spacing −0.01em at 26px and above.
 - **Roboto 400/500/700** for everything else. Body text is 14/20 in the staff app and 15–16px on the student phone. Sentence case throughout; no all-caps labels and no eyebrow text above headings.
-- Scale: display 30/36 (greeting), h1 26/32 (page title), section 18/24, h2 16/22 (panel title), metric 34/42, body 14/20, lead 16/24, label 12/16.
+- Scale: headline 56/60 on desktop and 40/43 on phones (public pages only, such as the landing page; never inside the app), display 30/36 (greeting), h1 26/32 (page title), section 18/24, h2 16/22 (panel title), metric 34/42, body 14/20, lead 16/24, label 12/16.
 - Dates: "10 Dec 2026" in prose, DD/MM/YYYY in tables. Money: "USD 3,120".
 
 ## Layout
