@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    // Third-party copies served as-is (see src/lib/photo/prepare.ts).
+    "public/vendor/**",
     "next-env.d.ts",
   ]),
 ]);
