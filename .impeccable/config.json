@@ -45,12 +45,20 @@
       {
         "rule": "design-system-font-size",
         "value": "2.5rem",
-        "createdAt": "2026-12-10T00:57:46.180Z"
+        "createdAt": "2026-12-10T00:57:46.180Z",
+        "files": [
+          "src/components/landing/landing.tsx"
+        ],
+        "reason": "Claude: Persuade display headline on the public landing page, contract 40-56px; app UI keeps the DESIGN.md ramp (max 34px)"
       },
       {
         "rule": "design-system-font-size",
         "value": "3.5rem",
-        "createdAt": "2026-12-10T00:57:46.597Z"
+        "createdAt": "2026-12-10T00:57:46.597Z",
+        "files": [
+          "src/components/landing/landing.tsx"
+        ],
+        "reason": "Claude: Persuade display headline on the public landing page, contract 40-56px; app UI keeps the DESIGN.md ramp (max 34px)"
       }
     ]
   },

@@ -21,6 +21,8 @@ STORY: The visitor learns that a lapsed pass costs USD 20 every day, that Visa D
 
 FIRST VIEWPORT: Navy masthead (crest left, "Sign in" right). Below on white: the Montserrat headline "Keep your student pass current." at 40-56 px, then one sentence naming the Office of the Dean of Students as the sender, and the navy "Sign in" button directly under it; on phones the first rule row ("Overstay: USD 20 every day") starts above the fold.
 
-FORM: Official notice, position 5 of 6 on my ordered list; seed: 8b5cbed76658d6b1 (surface roll).
+FORM: Official notice, position 5 of 6 on my ordered list; seed: seed:84ad7afa4d93aa73 (surface roll).
+
+ADAPTATIONS (after finish review): The cost-of-lateness table sits beside the headline on desktop and right under the action on phones, as the page's primary proof; it is an unboxed table under a navy rule, not a tinted card. A "What to get ready" document list follows the steps (product truth from src/domain/policy.ts). The page closes with an "issued by" sign-off from the Office of the Dean of Students.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
