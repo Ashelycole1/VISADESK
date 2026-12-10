@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/server/auth/client";
 import { DEFAULT_ALLOWED_DOMAINS, isAllowedEmail } from "@/server/auth/domains";
 
@@ -14,7 +13,6 @@ const REFUSALS: Record<string, string> = {
 type Step = "email" | "code";
 
 export function SignInForm() {
-  const router = useRouter();
   // Read in the browser, so the form itself is part of the page's HTML and shows before scripts load on slow networks.
   const reason = useSyncExternalStore(
     () => () => undefined,
@@ -63,8 +61,8 @@ export function SignInForm() {
       setBusy(false);
       return setError("That code did not work. Check it, or send a new one.");
     }
-    router.replace("/home");
-    router.refresh();
+    // A full page load, so the next page starts with its own security policy (the photo pages need a wider one).
+    window.location.replace("/home");
   }
 
   const message = error ?? refusal;
