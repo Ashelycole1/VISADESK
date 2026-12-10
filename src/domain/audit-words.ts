@@ -37,6 +37,22 @@ export function describeAudit(e: { action: string; meta: Record<string, unknown>
       return `Approved ${m.count} waiting photos for a student`;
     case "note.add":
       return "Added an office note";
+    case "pass.student_entry":
+      return "Entered their pass end date";
+    case "pass.verify":
+      return "Verified a pass end date";
+    case "pass.record":
+      return "Recorded a pass";
+    case "case.open":
+      return "Opened a renewal";
+    case "case.submit":
+      return "Recorded a renewal as submitted to immigration";
+    case "case.renew":
+      return "Recorded a pass as renewed";
+    case "case.close":
+      return `Closed a renewal: ${m.reason}`;
+    case "reminder.send":
+      return `Sent reminders to ${m.count} students`;
     default:
       return e.action;
   }

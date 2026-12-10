@@ -19,6 +19,14 @@ test.each([
   [{ action: "document.undo", meta: null }, "Undid a photo decision"],
   [{ action: "document.approve_all", meta: { count: 3 } }, "Approved 3 waiting photos for a student"],
   [{ action: "note.add", meta: null }, "Added an office note"],
+  [{ action: "pass.student_entry", meta: null }, "Entered their pass end date"],
+  [{ action: "pass.verify", meta: null }, "Verified a pass end date"],
+  [{ action: "pass.record", meta: null }, "Recorded a pass"],
+  [{ action: "case.open", meta: null }, "Opened a renewal"],
+  [{ action: "case.submit", meta: null }, "Recorded a renewal as submitted to immigration"],
+  [{ action: "case.renew", meta: null }, "Recorded a pass as renewed"],
+  [{ action: "case.close", meta: { reason: "Graduated" } }, "Closed a renewal: Graduated"],
+  [{ action: "reminder.send", meta: { count: 3 } }, "Sent reminders to 3 students"],
   [{ action: "pass.edit", meta: null }, "pass.edit"],
 ])("%o reads as %s", (entry, words) => {
   expect(describeAudit(entry)).toBe(words);
