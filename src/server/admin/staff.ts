@@ -146,3 +146,65 @@ export async function signInProblems(exec: Exec, days = 14): Promise<SignInProbl
     userId: r.user_id == null ? null : String(r.user_id),
   }));
 }
+
+export type Account = {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+  lastSignIn: string | null;
+  hasProfile: boolean;
+  studentId: string | null;
+  studentName: string | null;
+  studentNumber: string | null;
+  verification: string | null;
+};
+
+/** Every account in the system, students and staff, newest first, for admins. */
+export async function listAccounts(
+  exec: Exec,
+  f: { q?: string; kind?: "students" | "staff"; page?: number; pageSize?: number },
+): Promise<{ rows: Account[]; total: number }> {
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (f.kind === "students") where.push("u.role = 'student'");
+  if (f.kind === "staff") where.push("u.role <> 'student'");
+  const q = f.q?.trim();
+  if (q) {
+    params.push(`%${q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`);
+    where.push(`(u.name ILIKE $1 OR u.email ILIKE $1 OR s.full_name ILIKE $1 OR s.student_number ILIKE $1)`);
+  }
+  const size = Math.min(Math.max(f.pageSize ?? 50, 1), 200);
+  const page = Math.max(f.page ?? 1, 1);
+  params.push(size, (page - 1) * size);
+  const { rows } = await exec(
+    `SELECT u.id, u.email::text AS email, u.name, u.role, u.is_active, u.created_at,
+            (SELECT max(a.at) FROM audit_log a WHERE a.actor_id = u.id AND a.action = 'auth.signin') AS last_sign_in,
+            s.id AS student_id, s.full_name, s.student_number, s.verification,
+            count(*) OVER ()::int AS total
+       FROM users u LEFT JOIN students s ON s.user_id = u.id
+      ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+      ORDER BY u.created_at DESC, u.id
+      LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
+  );
+  return {
+    total: rows.length ? Number(rows[0].total) : 0,
+    rows: rows.map((r) => ({
+      id: String(r.id),
+      email: String(r.email),
+      name: String(r.name),
+      role: r.role as Role,
+      isActive: Boolean(r.is_active),
+      createdAt: new Date(r.created_at as string).toISOString(),
+      lastSignIn: r.last_sign_in == null ? null : new Date(r.last_sign_in as string).toISOString(),
+      hasProfile: r.student_id != null,
+      studentId: r.student_id == null ? null : String(r.student_id),
+      studentName: r.full_name == null ? null : String(r.full_name),
+      studentNumber: r.student_number == null ? null : String(r.student_number),
+      verification: r.verification == null ? null : String(r.verification),
+    })),
+  };
+}

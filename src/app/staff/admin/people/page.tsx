@@ -3,6 +3,7 @@ import { listStaff, type StaffMember } from "@/server/admin/staff";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
 import { changeRoleAction, setActiveAction } from "../actions";
+import { PeopleTabs } from "@/components/staff/PeopleTabs";
 import { AddPerson } from "./add-person";
 
 export const metadata = { title: "People and roles" };
@@ -152,6 +153,7 @@ export default function Page() {
         Staff accounts for the Dean of Students office. Switching someone off stops them signing in; their history stays in the
         audit log.
       </p>
+      <PeopleTabs current="staff" />
       <div className="mt-6">
         <Suspense fallback={<p className="text-muted">Loading people…</p>}>
           <People />

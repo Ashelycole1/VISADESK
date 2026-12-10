@@ -28,7 +28,7 @@ export async function changeRoleAction(form: FormData) {
 export async function setActiveAction(form: FormData) {
   const admin = await requireRole("admin");
   await setActive(admin, String(form.get("userId")), form.get("active") === "true", exec);
-  revalidatePath("/staff/admin/people");
+  revalidatePath("/staff/admin/people", "layout");
   revalidatePath("/staff/admin/sign-in-problems");
 }
 
