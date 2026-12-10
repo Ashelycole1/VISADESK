@@ -1,3 +1,5 @@
+import { REJECT_REASONS } from "@/domain/documents/review";
+
 /** Audit entries in plain words for the audit log page. Unknown actions show their code. */
 export function describeAudit(e: { action: string; meta: Record<string, unknown> | null }): string {
   const m = e.meta ?? {};
@@ -18,6 +20,23 @@ export function describeAudit(e: { action: string; meta: Record<string, unknown>
       return "Saved their student profile";
     case "test.live":
       return "Automated system check";
+    case "document.upload":
+      return `Sent a document photo (version ${m.version})`;
+    case "document.view":
+      return "Opened a document photo";
+    case "document.approve":
+      return "Approved a document photo";
+    case "document.reject": {
+      const codes = Array.isArray(m.reasons) ? (m.reasons as string[]) : [];
+      const labels = codes.map((c) => REJECT_REASONS.find((r) => r.code === c)?.label ?? c);
+      return `Rejected a document photo${labels.length ? `: ${labels.join(", ")}` : ""}`;
+    }
+    case "document.undo":
+      return "Undid a photo decision";
+    case "document.approve_all":
+      return `Approved ${m.count} waiting photos for a student`;
+    case "note.add":
+      return "Added an office note";
     default:
       return e.action;
   }

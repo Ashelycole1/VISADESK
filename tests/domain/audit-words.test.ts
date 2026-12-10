@@ -12,6 +12,13 @@ test.each([
   [{ action: "student.verify", meta: null }, "Confirmed a student"],
   [{ action: "student.profile", meta: { linked: false } }, "Saved their student profile"],
   [{ action: "test.live", meta: null }, "Automated system check"],
+  [{ action: "document.upload", meta: { docType: "student_id", page: 1, version: 2 } }, "Sent a document photo (version 2)"],
+  [{ action: "document.view", meta: null }, "Opened a document photo"],
+  [{ action: "document.approve", meta: null }, "Approved a document photo"],
+  [{ action: "document.reject", meta: { reasons: ["blurry", "no_stamp"] } }, "Rejected a document photo: Blurry, No stamp"],
+  [{ action: "document.undo", meta: null }, "Undid a photo decision"],
+  [{ action: "document.approve_all", meta: { count: 3 } }, "Approved 3 waiting photos for a student"],
+  [{ action: "note.add", meta: null }, "Added an office note"],
   [{ action: "pass.edit", meta: null }, "pass.edit"],
 ])("%o reads as %s", (entry, words) => {
   expect(describeAudit(entry)).toBe(words);
