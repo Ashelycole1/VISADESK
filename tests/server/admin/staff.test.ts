@@ -105,7 +105,7 @@ test("sign-in problems group refusals by email and include students waiting for 
     "insert into students (student_number, full_name, email, nationality_code) values ('CU1', 'Amani', 'amani@students.cavendish.ac.ug', 'KE')",
   );
   const problems = await signInProblems(exec);
-  expect(problems.map(({ at, ...p }) => p)).toEqual(
+  expect(problems.map((p) => ({ email: p.email, reason: p.reason, count: p.count, studentId: p.studentId, userId: p.userId }))).toEqual(
     expect.arrayContaining([
       { email: "kid@gmail.com", reason: "domain", count: 2, studentId: null, userId: null },
       { email: "old@cavendish.ac.ug", reason: "inactive", count: 1, studentId: null, userId: null },
