@@ -18,7 +18,7 @@ export function AddPerson() {
         Add a person
       </h2>
       <p className="mt-1 text-sm text-muted">They sign in with their Cavendish email and land in the staff workspace.</p>
-      <form action={action} key={state?.added ?? "form"} className="mt-4 grid gap-4 md:grid-cols-[1fr_1fr] xl:grid-cols-[1fr_1fr_1.4fr_auto] xl:items-end">
+      <form action={action} key={state?.added ?? "form"} className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.4fr_auto] xl:items-end">
         <div>
           <label htmlFor="add-name" className="block text-sm font-medium text-ink">
             Full name
