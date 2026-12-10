@@ -62,3 +62,14 @@ export function actionNeeded(s: {
   if (s.passportWarning) out.push("Passport ends before the pass can be renewed");
   return out;
 }
+
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+
+/** The factual opening line of a manual reminder (brand-ui section 11). */
+export function reminderStatus(expiry: string | null, daysLeft: number | null): string {
+  if (!expiry || daysLeft == null) return "The office does not have your pass end date yet.";
+  if (daysLeft === 0) return `Your student pass ends today, ${shortDate(expiry)}.`;
+  if (daysLeft < 0) return `Your student pass ended on ${shortDate(expiry)}, ${-daysLeft} ${daysLeft === -1 ? "day" : "days"} ago.`;
+  return `Your student pass ends on ${shortDate(expiry)}, in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.`;
+}

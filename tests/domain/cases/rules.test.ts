@@ -46,3 +46,11 @@ test("action needed reasons, in order of urgency", () => {
   expect(actionNeeded({ ...base, oldestRejectionDays: 6 })).toEqual([]);
   expect(actionNeeded({ ...base, passportWarning: true })).toEqual(["Passport ends before the pass can be renewed"]);
 });
+
+test("the reminder sentence states the date and the days, never a threat", async () => {
+  const { reminderStatus } = await import("@/domain/cases/rules");
+  expect(reminderStatus("2027-01-22", 30)).toBe("Your student pass ends on 22 Jan 2027, in 30 days.");
+  expect(reminderStatus("2026-12-10", 0)).toBe("Your student pass ends today, 10 Dec 2026.");
+  expect(reminderStatus("2026-12-01", -9)).toBe("Your student pass ended on 1 Dec 2026, 9 days ago.");
+  expect(reminderStatus(null, null)).toBe("The office does not have your pass end date yet.");
+});
