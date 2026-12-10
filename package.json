@@ -12,15 +12,18 @@
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db.ts migrate",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db.ts seed",
-    "db:app-role": "tsx --env-file-if-exists=.env.local scripts/create-app-role.ts --write-env"
+    "db:app-role": "tsx --env-file-if-exists=.env.local scripts/create-app-role.ts --write-env",
+    "staff:create": "tsx --env-file-if-exists=.env.local scripts/create-staff.ts"
   },
   "dependencies": {
+    "@neon/auth": "^0.8.2",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
     "i18n-iso-countries": "^7.14.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "world-countries": "^5.1.0"
   },
   "devDependencies": {
