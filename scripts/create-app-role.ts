@@ -49,9 +49,9 @@ async function main() {
   const target = process.argv.find((a) => a.startsWith("--env-file="))?.slice("--env-file=".length);
   if (process.argv.includes("--write-env") || target) {
     const path = target ?? ".env.local";
-    const lines = readFileSync(path, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("DATABASE_URL="));
-    writeFileSync(path, [...lines, `DATABASE_URL=${url.toString()}`].join("\n") + "\n");
-    console.log(`${ROLE} ready; DATABASE_URL updated in ${path}`);
+    const lines = readFileSync(path, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("APP_DATABASE_URL="));
+    writeFileSync(path, [...lines, `APP_DATABASE_URL=${url.toString()}`].join("\n") + "\n");
+    console.log(`${ROLE} ready; APP_DATABASE_URL saved in ${path}`);
   } else {
     console.log(`${ROLE} ready. Pass --write-env to save its connection string to .env.local.`);
   }
