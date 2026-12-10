@@ -12,7 +12,8 @@ type Result = { ok: true } | { ok: false; error: string };
 /** Emails wait this long so an 8-second undo can still cancel them (FR-26a). */
 const UNDO_GRACE_SECONDS = 10;
 
-const isStaff = (u: AppUser) => u.role !== "student";
+/** Officers and admins decide; auditors only look. */
+const isStaff = (u: AppUser) => u.role === "officer" || u.role === "admin";
 const docType = (code: string) => DOCUMENT_TYPES.find((d) => d.code === code);
 const nameOf = (code: string, page: number) => {
   const t = docType(code);
@@ -201,4 +202,12 @@ export async function listNotes(studentId: string, exec: Exec): Promise<Note[]> 
     [studentId],
   );
   return rows.map((r) => ({ id: String(r.id), body: String(r.body), author: String(r.name), at: new Date(r.created_at as string).toISOString() }));
+}
+
+/** For the sidebar badge on "Review photos". */
+export async function reviewCount(exec: Exec): Promise<number> {
+  const { rows } = await exec(
+    `SELECT count(*)::int AS n FROM documents d JOIN students s ON s.id = d.student_id WHERE d.status = 'uploaded' AND s.is_active`,
+  );
+  return Number(rows[0].n);
 }

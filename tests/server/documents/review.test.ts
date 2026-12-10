@@ -139,3 +139,18 @@ test("office notes are kept per student, newest first, with the author", async (
   ]);
   expect(await addNote(studentUser, studentId, "hi", exec)).toEqual({ ok: false, error: "Only office staff can add notes." });
 });
+
+test("auditors can look but not decide", async () => {
+  const id = await upload("fees_statement");
+  const auditor: AppUser = { ...officer, role: "auditor" };
+  expect(await decide(auditor, id, { decision: "approve" }, exec)).toEqual({ ok: false, error: "Only office staff can review photos." });
+  expect(await approveAll(auditor, studentId, exec)).toEqual({ ok: false, error: "Only office staff can review photos." });
+  expect(await addNote(auditor, studentId, "x", exec)).toEqual({ ok: false, error: "Only office staff can add notes." });
+});
+
+test("the sidebar count is the number of photos waiting", async () => {
+  const { reviewCount } = await import("@/server/documents/review");
+  await upload("student_id");
+  await upload("visa_page", 1, 1, 0, "approved");
+  expect(await reviewCount(exec)).toBe(1);
+});
