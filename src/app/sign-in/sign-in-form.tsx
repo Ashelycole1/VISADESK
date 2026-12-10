@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/server/auth/client";
 import { DEFAULT_ALLOWED_DOMAINS, isAllowedEmail } from "@/server/auth/domains";
 
@@ -15,7 +15,13 @@ type Step = "email" | "code";
 
 export function SignInForm() {
   const router = useRouter();
-  const refusal = REFUSALS[useSearchParams().get("error") ?? ""];
+  // Read in the browser, so the form itself is part of the page's HTML and shows before scripts load on slow networks.
+  const reason = useSyncExternalStore(
+    () => () => undefined,
+    () => new URLSearchParams(window.location.search).get("error") ?? "",
+    () => "",
+  );
+  const refusal = REFUSALS[reason];
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
