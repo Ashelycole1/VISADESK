@@ -1,4 +1,7 @@
 import imageCompression from "browser-image-compression";
+
+/** Copy of node_modules/browser-image-compression/dist/browser-image-compression.js; update with the package. */
+export const COMPRESSION_WORKER = "/vendor/browser-image-compression-2.0.2.js";
 import { fileTypeError, isHeic } from "@/domain/documents/file-type";
 import { checkPhoto, fitWithin, laplacianVariance, meanLuminance } from "@/domain/documents/quality";
 
@@ -76,6 +79,8 @@ export async function preparePhoto(file: File): Promise<Result> {
     initialQuality: 0.8,
     fileType: "image/jpeg",
     useWebWorker: true,
+    // The worker loads the library from Visa Desk itself, not a CDN: the CSP allows only our own scripts.
+    libURL: `${window.location.origin}${COMPRESSION_WORKER}`,
   });
   const final = await createImageBitmap(blob);
   const { width, height } = final;
