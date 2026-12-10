@@ -8,6 +8,7 @@ import { caseLabel } from "@/domain/cases/rules";
 import { waitingFor } from "@/domain/documents/review";
 import { PENALTY_USD_PER_DAY } from "@/domain/policy";
 import { kampalaToday, passStatus } from "@/domain/status/rules";
+import { mailSettings } from "@/server/admin/settings";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
 import { staffOverview } from "@/server/overview/overview";
@@ -19,7 +20,7 @@ const plural = (v: number, one: string, many = `${one}s`) => `${n(v)} ${v === 1 
 async function Overview() {
   const user = await requireRole("officer", "admin", "auditor");
   const canAct = user.role !== "auditor";
-  const [o, head, actions] = await Promise.all([overviewData(exec, Number(process.env.EMAIL_DAILY_CAP ?? 100)), staffOverview(exec), actionNeededList(exec)]);
+  const [o, head, actions] = await Promise.all([mailSettings(exec).then((m) => overviewData(exec, m.cap)), staffOverview(exec), actionNeededList(exec)]);
   const today = kampalaToday();
   const notStarted = actions.filter((a) => a.validity === "urgent" && a.caseStatus === "not_started");
   const endingIn30 = o.runway.d0_30;
