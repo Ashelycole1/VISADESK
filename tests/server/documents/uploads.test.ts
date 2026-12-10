@@ -149,3 +149,8 @@ test("only the owner and staff get a link; staff views are audited", async () =>
   expect(await documentUrl(officer, doc.id, deps())).toMatch(/exp=300$/);
   expect((await exec("select count(*)::int as n from audit_log where action = 'document.view'")).rows[0].n).toBe(1);
 });
+
+test("the first confirmed photo opens a renewal case", async () => {
+  await upload(amani, await jpeg(1600, 1200));
+  expect((await exec("select status from renewal_cases")).rows).toEqual([{ status: "documents_pending" }]);
+});

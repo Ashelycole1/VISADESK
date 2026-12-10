@@ -3,6 +3,7 @@ import { isRejectCode, rejectionText } from "@/domain/documents/review";
 import { DOCUMENT_TYPES } from "@/domain/policy";
 import { audit } from "@/server/audit/audit";
 import type { AppUser } from "@/server/auth/resolve";
+import { syncCase } from "@/server/cases/cases";
 import { enqueue } from "@/server/mail/outbox";
 import { listDocuments } from "./uploads";
 
@@ -132,6 +133,7 @@ export async function decide(
   if (!doc) return { ok: false, error: "This photo was already reviewed or replaced." };
 
   const studentId = String(doc.student_id);
+  await syncCase(studentId, exec);
   const document = nameOf(String(doc.doc_type), Number(doc.page));
   const s = await student(exec, studentId);
   await audit(
@@ -156,10 +158,11 @@ export async function undoDecision(actor: AppUser, id: string, exec: Exec): Prom
   const { rows } = await exec(
     `UPDATE documents SET status = 'uploaded', reject_reasons = NULL, reject_note = NULL, reviewed_by = NULL, reviewed_at = NULL
       WHERE id = $1 AND reviewed_by = $2 AND status IN ('approved', 'rejected') AND reviewed_at > now() - interval '10 seconds'
-      RETURNING id`,
+      RETURNING student_id`,
     [id, actor.id],
   );
   if (!rows.length) return late;
+  await syncCase(String(rows[0].student_id), exec);
   await exec(`DELETE FROM email_outbox WHERE status = 'queued' AND data->>'ref' = $1`, [id]);
   await audit({ actorId: actor.id, action: "document.undo", entity: "documents", entityId: id }, exec);
   return { ok: true };
@@ -174,6 +177,7 @@ export async function approveAll(actor: AppUser, studentId: string, exec: Exec):
     [studentId, actor.id],
   );
   if (rows.length) {
+    await syncCase(studentId, exec);
     await audit({ actorId: actor.id, action: "document.approve_all", entity: "students", entityId: studentId, meta: { count: rows.length } }, exec);
     const s = await student(exec, studentId);
     if (await allApproved(exec, studentId, s.isContinuing)) {

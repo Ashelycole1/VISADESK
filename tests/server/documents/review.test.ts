@@ -154,3 +154,14 @@ test("the sidebar count is the number of photos waiting", async () => {
   await upload("visa_page", 1, 1, 0, "approved");
   expect(await reviewCount(exec)).toBe(1);
 });
+
+test("decisions move the open case: all approved makes it ready, undo takes it back", async () => {
+  const slots: [string, number][] = [["visa_page", 1], ["passport_data", 1], ["student_id", 1], ["proof_of_registration", 1], ["admission_letter", 1], ["fees_statement", 1]];
+  for (const [t, page] of slots) await upload(t, page, 1, 10, "approved");
+  const last = await upload("admission_letter", 2);
+  await exec("insert into renewal_cases (student_id, status) values ($1, 'under_review')", [studentId]);
+  await decide(officer, last, { decision: "approve" }, exec);
+  expect((await exec("select status from renewal_cases")).rows).toEqual([{ status: "ready" }]);
+  await undoDecision(officer, last, exec);
+  expect((await exec("select status from renewal_cases")).rows).toEqual([{ status: "under_review" }]);
+});

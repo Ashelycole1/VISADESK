@@ -4,6 +4,7 @@ import { requiredSlots, type UploadedDoc } from "@/domain/documents/checklist";
 import { MAX_LONG_EDGE, MIN_LONG_EDGE } from "@/domain/documents/quality";
 import { audit } from "@/server/audit/audit";
 import type { AppUser } from "@/server/auth/resolve";
+import { syncCase } from "@/server/cases/cases";
 
 type Exec = (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
 
@@ -115,6 +116,7 @@ export async function confirmUpload(
     { actorId: user.id, action: "document.upload", entity: "documents", entityId: id, meta: { docType: input.docType, page: input.page, version } },
     exec,
   );
+  await syncCase(student.id, exec);
   return { ok: true, id };
 }
 
