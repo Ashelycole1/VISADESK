@@ -8,6 +8,7 @@ import { DEFAULT_ALLOWED_DOMAINS, isAllowedEmail } from "@/server/auth/domains";
 const REFUSALS: Record<string, string> = {
   domain: "Use your Cavendish university email.",
   inactive: "Your account is switched off. Contact the Dean of Students office.",
+  idle: "You were signed out after 8 hours without activity. Sign in again to carry on.",
 };
 
 type Step = "email" | "code";
