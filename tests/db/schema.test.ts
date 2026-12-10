@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { freshDb } from "./harness";
 import { migrate } from "@/db/migrate";
@@ -9,6 +9,10 @@ let studentId: string;
 async function row(sql: string) {
   return (await db.query<Record<string, unknown>>(sql)).rows[0];
 }
+
+afterEach(async () => {
+  await db.close();
+});
 
 beforeEach(async () => {
   db = await freshDb();

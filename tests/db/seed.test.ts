@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { freshDb } from "./harness";
 import { searchCountries, seed, type Exec } from "@/db/seed";
@@ -11,6 +11,10 @@ const row = async (sql: string) => (await db.query<Record<string, unknown>>(sql)
 const col = async (sql: string) => (await db.query<Record<string, unknown>>(sql)).rows.map((r) => Object.values(r)[0]);
 const settingsObject = async () =>
   Object.fromEntries((await db.query<{ key: string; value: unknown }>("select key, value from settings")).rows.map((r) => [r.key, r.value]));
+
+afterEach(async () => {
+  await db.close();
+});
 
 beforeEach(async () => {
   db = await freshDb();
