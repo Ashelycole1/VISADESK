@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { neon } from "@neondatabase/serverless";
 
-// Runs only against a real Neon branch: DATABASE_URL must be the app_user connection string.
-const url = process.env.DATABASE_URL;
+// Runs only against a real Neon branch, as the limited app_user role.
+const url = process.env.APP_DATABASE_URL;
 
 describe.skipIf(!url)("live Neon database as app_user", () => {
   const sql = neon(url ?? "postgres://skip");
