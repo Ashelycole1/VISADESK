@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Camera, FileImage } from "lucide-react";
 import { StudentScreen } from "@/components/shell/StudentScreen";
-import { DOCUMENT_TYPES } from "@/domain/policy";
+import { checklist, progress, requiredSlots, slotName, type ChecklistItem } from "@/domain/documents/checklist";
 import { exec } from "@/server/db-exec";
+import { listDocuments } from "@/server/documents/uploads";
 import { getProfile } from "@/server/student/profile";
+import { CaptureSheet } from "./capture-sheet";
 
 export const metadata = { title: "Documents" };
 
@@ -26,54 +27,83 @@ export default function Page() {
             </section>
           );
         }
-        const docs = DOCUMENT_TYPES.filter((d) => d.appliesTo === "all" || profile.isContinuing);
-        const photos = docs.reduce((n, d) => n + d.pages, 0);
+        const items = checklist(requiredSlots(profile.isContinuing), await listDocuments(profile.id, exec));
+        const p = progress(items);
+        // Only the next photo to send gets the solid button; retakes always do.
+        const next = items.find((i) => i.state === "missing");
         return (
-          <>
-            <section aria-labelledby="docs-h" className="rounded-2xl border border-line bg-white">
-              <div className="border-b border-line px-5 py-4">
-                <h2 id="docs-h" className="font-display text-lg text-ink">
-                  What to get ready
-                </h2>
-                <p className="mt-0.5 text-sm text-muted">
-                  {docs.length} documents, {photos} photos{profile.isContinuing ? ", including exam results for continuing students" : ""}.
-                </p>
+          <section aria-labelledby="docs-h" className="rounded-2xl border border-line bg-white">
+            <div className="border-b border-line px-5 py-4">
+              <h2 id="docs-h" className="font-display text-lg text-ink">
+                Your photos
+              </h2>
+              <p className="mt-0.5 text-sm text-muted">{summaryLine(p)}</p>
+              <div
+                role="progressbar"
+                aria-label="Photos sent"
+                aria-valuemin={0}
+                aria-valuemax={p.total}
+                aria-valuenow={p.sent}
+                className="mt-3 h-1.5 overflow-hidden rounded-full bg-navy-50"
+              >
+                <div className="h-full rounded-full bg-navy" style={{ width: `${(p.sent / p.total) * 100}%` }} />
               </div>
-              <ul>
-                {docs.map((d) => (
-                  <li key={d.code} className="flex items-start gap-3.5 border-b border-line px-5 py-4 last:border-b-0">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-50">
-                      <FileImage aria-hidden="true" className="size-5 text-navy" strokeWidth={1.75} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-ink">{d.label}</p>
-                      <p className="text-sm text-ink-2">{d.hint}</p>
-                    </div>
-                    <span className="tag tag-grey mt-0.5 shrink-0">{d.pages === 1 ? "1 photo" : `${d.pages} photos`}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section aria-labelledby="upload-h" className="rounded-2xl border border-line bg-white p-5">
-              <div className="flex gap-3.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-50">
-                  <Camera aria-hidden="true" className="size-5 text-navy" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <h2 id="upload-h" className="font-medium text-ink">
-                    Sending photos opens soon
-                  </h2>
-                  <p className="mt-1 text-sm text-ink-2">
-                    You will photograph each document here with your phone. Get the originals together now: lay each one flat in
-                    daylight, with all four corners showing.
-                  </p>
-                </div>
-              </div>
-            </section>
-          </>
+            </div>
+            <ul>
+              {items.map((item) => (
+                <li key={`${item.docType}-${item.page}`} className="flex items-start gap-3.5 border-b border-line px-5 py-4 last:border-b-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-ink">{slotName(item)}</p>
+                    <Detail item={item} />
+                  </div>
+                  <Right item={item} quiet={item.state === "missing" && item !== next} />
+                </li>
+              ))}
+            </ul>
+          </section>
         );
       }}
     />
   );
+}
+
+function summaryLine(p: ReturnType<typeof progress>): string {
+  if (p.approved === p.total) return `All ${p.total} photos approved. Nothing more to send.`;
+  const parts = [`${p.sent} of ${p.total} photos sent`];
+  if (p.approved) parts.push(`${p.approved} approved`);
+  if (p.retake) parts.push(`${p.retake} to retake`);
+  return `${parts.join(", ")}.`;
+}
+
+function Detail({ item }: { item: ChecklistItem }) {
+  switch (item.state) {
+    case "missing":
+      return <p className="text-sm text-ink-2">{item.hint}</p>;
+    case "uploaded":
+      return (
+        <>
+          <p className="text-sm text-ink-2">The office is checking it.</p>
+          <CaptureSheet slot={item} action="replace" />
+        </>
+      );
+    case "approved":
+      return <p className="text-sm text-ink-2">Approved by the office.</p>;
+    case "rejected": {
+      const why = item.latest?.rejectNote || item.latest?.rejectReasons?.join(", ");
+      return <p className="text-sm text-red">{why ? `Retake: ${why}` : "Retake this photo."}</p>;
+    }
+  }
+}
+
+function Right({ item, quiet }: { item: ChecklistItem; quiet: boolean }) {
+  switch (item.state) {
+    case "missing":
+      return <CaptureSheet slot={item} action="add" quiet={quiet} />;
+    case "rejected":
+      return <CaptureSheet slot={item} action="retake" />;
+    case "uploaded":
+      return <span className="tag tag-blue mt-0.5 shrink-0">Checking</span>;
+    case "approved":
+      return <span className="tag tag-green mt-0.5 shrink-0">Done</span>;
+  }
 }
