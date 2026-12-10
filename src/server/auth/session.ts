@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { sql } from "@/db/client";
 import { auth } from "./neon";
 import { resolveAppUser, type AppUser, type AuthIdentity } from "./resolve";
@@ -9,6 +10,7 @@ export type { AppUser, Role };
 
 /** The signed-in identity from Neon Auth, or null. */
 export async function getSession(): Promise<AuthIdentity | null> {
+  await connection(); // per-request: never prerender a session lookup
   const { data } = await auth.getSession();
   const user = data?.user;
   if (!user?.email) return null;
