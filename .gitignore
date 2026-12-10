@@ -51,3 +51,5 @@ next-env.d.ts
 
 # Neon CLI local link (branch pin is per developer)
 /.neon
+
+.vercel
