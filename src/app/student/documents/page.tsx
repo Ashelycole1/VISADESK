@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StudentScreen } from "@/components/shell/StudentScreen";
 import { checklist, progress, requiredSlots, slotName, type ChecklistItem } from "@/domain/documents/checklist";
+import { rejectionText } from "@/domain/documents/review";
 import { exec } from "@/server/db-exec";
 import { listDocuments } from "@/server/documents/uploads";
 import { getProfile } from "@/server/student/profile";
@@ -89,7 +90,7 @@ function Detail({ item }: { item: ChecklistItem }) {
     case "approved":
       return <p className="text-sm text-ink-2">Approved by the office.</p>;
     case "rejected": {
-      const why = item.latest?.rejectNote || item.latest?.rejectReasons?.join(", ");
+      const why = rejectionText(item.latest?.rejectReasons ?? [], item.latest?.rejectNote ?? null);
       return <p className="text-sm text-red">{why ? `Retake: ${why}` : "Retake this photo."}</p>;
     }
   }
