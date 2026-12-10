@@ -28,3 +28,16 @@ test("student-supplied text is escaped in the HTML", () => {
   expect(m.html).toContain("a &amp; b");
   expect(m.html).not.toContain("<b>x</b>");
 });
+
+test("case submitted, renewed and reminder emails", () => {
+  const sub = renderEmail("case_submitted", { name: "Amani", date: "12 Dec 2026" }, app);
+  expect(sub.subject).toBe("[Visa Updates] Your renewal is with Immigration");
+  expect(sub.text).toContain("handed your application to Immigration on 12 Dec 2026");
+  const ren = renderEmail("renewed", { name: "Amani", expiry: "11 Dec 2027" }, app);
+  expect(ren.subject).toBe("[Visa Updates] Your student pass is renewed");
+  expect(ren.text).toContain("Your new pass ends on 11 Dec 2027.");
+  const rem = renderEmail("reminder", { name: "Amani", status: "Your student pass ends on 22 Jan 2027, in 30 days." }, app);
+  expect(rem.subject).toBe("[Visa Updates] Please send your documents");
+  expect(rem.text).toContain("Your student pass ends on 22 Jan 2027, in 30 days.");
+  expect(rem.text).toContain("USD 20 for every day");
+});

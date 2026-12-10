@@ -4,6 +4,9 @@ export type TemplateData = {
   doc_rejected: { name: string; document: string; reason: string };
   doc_approved: { name: string; document: string };
   all_approved: { name: string };
+  case_submitted: { name: string; date: string };
+  renewed: { name: string; expiry: string };
+  reminder: { name: string; status: string };
 };
 export type TemplateName = keyof TemplateData;
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -29,7 +32,7 @@ ${b.paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:
 }
 
 export function renderEmail<T extends TemplateName>(template: T, data: TemplateData[T], { appUrl }: { appUrl: string }): RenderedEmail {
-  const d = data as TemplateData[TemplateName] & Partial<TemplateData["doc_rejected"]>;
+  const d = data as { name: string } & Partial<TemplateData["doc_rejected"] & TemplateData["case_submitted"] & TemplateData["renewed"] & TemplateData["reminder"]>;
   switch (template) {
     case "doc_rejected":
       return layout(
@@ -58,6 +61,39 @@ export function renderEmail<T extends TemplateName>(template: T, data: TemplateD
           name: d.name,
           paragraphs: ["Every photo on your list is approved. The office will now prepare your application to immigration and will tell you if you need to visit."],
           action: { label: "Open Visa Desk", path: "/student" },
+        },
+        appUrl,
+      );
+    case "case_submitted":
+      return layout(
+        {
+          subject: "Your renewal is with Immigration",
+          name: d.name,
+          paragraphs: [`The office handed your application to Immigration on ${d.date}. We will tell you as soon as your new pass is ready.`, "Keep your passport with you in case Immigration asks to see it."],
+          action: { label: "Open Visa Desk", path: "/student" },
+        },
+        appUrl,
+      );
+    case "renewed":
+      return layout(
+        {
+          subject: "Your student pass is renewed",
+          name: d.name,
+          paragraphs: [`Immigration renewed your student pass. Your new pass ends on ${d.expiry}.`, "We will remind you 90 days before it ends."],
+          action: { label: "See your pass", path: "/student" },
+        },
+        appUrl,
+      );
+    case "reminder":
+      return layout(
+        {
+          subject: "Please send your documents",
+          name: d.name,
+          paragraphs: [
+            `${d.status} Send the photos of your documents now, so the office can apply before your pass ends.`,
+            "Staying after your pass ends costs USD 20 for every day.",
+          ],
+          action: { label: "Send your documents", path: "/student/documents" },
         },
         appUrl,
       );
