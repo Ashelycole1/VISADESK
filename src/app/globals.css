@@ -75,4 +75,5 @@ body {
   .tag-amber::before { background: var(--color-amber-dot); }
   .tag-green { color: var(--color-green); background: var(--color-green-bg); }
   .tag-grey { color: var(--color-grey); background: var(--color-grey-bg); }
+  .tag-blue { color: var(--color-blue); background: var(--color-blue-bg); }
 }
