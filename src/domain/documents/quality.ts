@@ -52,3 +52,9 @@ export function checkPhoto(p: { width: number; height: number; luminance: number
   if (p.sharpness < BLURRY_BELOW) warnings.push("This photo looks blurry. Hold the phone still and retake it in good light.");
   return { error: null, warnings };
 }
+
+/** "4.2 MB" or "312 KB", for the before-and-after line under the preview. */
+export function formatBytes(n: number): string {
+  if (n >= 1_048_576) return `${(n / 1_048_576).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(n / 1024))} KB`;
+}

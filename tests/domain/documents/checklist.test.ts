@@ -43,3 +43,19 @@ test("uploads for slots that no longer apply are ignored", () => {
   const items = checklist(requiredSlots(false), [doc({ docType: "exam_results" })]);
   expect(items.some((i) => i.docType === "exam_results")).toBe(false);
 });
+
+test("progress counts photos sent, approved and to retake", async () => {
+  const { progress } = await import("@/domain/documents/checklist");
+  const items = checklist(requiredSlots(false), [
+    doc({ id: "1", docType: "student_id", status: "approved" }),
+    doc({ id: "2", docType: "visa_page", status: "uploaded" }),
+    doc({ id: "3", docType: "fees_statement", status: "rejected" }),
+  ]);
+  expect(progress(items)).toEqual({ total: 7, sent: 2, approved: 1, retake: 1, missing: 4 });
+});
+
+test("a slot is named with its page only when the document has several", async () => {
+  const { slotName } = await import("@/domain/documents/checklist");
+  expect(slotName({ label: "Admission letter", page: 2, pages: 2 })).toBe("Admission letter, page 2");
+  expect(slotName({ label: "Student ID card", page: 1, pages: 1 })).toBe("Student ID card");
+});

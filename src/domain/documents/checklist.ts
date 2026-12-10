@@ -36,3 +36,12 @@ export function checklist(slots: Slot[], docs: UploadedDoc[]): ChecklistItem[] {
     return { ...slot, state, latest };
   });
 }
+
+/** Counts for the progress line; a rejected photo is not counted as sent. */
+export function progress(items: ChecklistItem[]) {
+  const n = (s: DocState) => items.filter((i) => i.state === s).length;
+  return { total: items.length, sent: n("uploaded") + n("approved"), approved: n("approved"), retake: n("rejected"), missing: n("missing") };
+}
+
+/** "Admission letter, page 2"; single-page documents keep their plain name. */
+export const slotName = (s: Pick<Slot, "label" | "page" | "pages">) => (s.pages > 1 ? `${s.label}, page ${s.page}` : s.label);

@@ -38,3 +38,10 @@ test("dark and blurry photos get warnings, not refusals", () => {
 test("a good photo passes clean", () => {
   expect(checkPhoto({ width: 1600, height: 1200, luminance: 140, sharpness: 300 })).toEqual({ error: null, warnings: [] });
 });
+
+test("sizes read the way a phone shows them", async () => {
+  const { formatBytes } = await import("@/domain/documents/quality");
+  expect(formatBytes(4_404_019)).toBe("4.2 MB");
+  expect(formatBytes(319_488)).toBe("312 KB");
+  expect(formatBytes(900)).toBe("1 KB");
+});
