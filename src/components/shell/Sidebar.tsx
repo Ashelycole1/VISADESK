@@ -38,9 +38,19 @@ const subscribe = (onChange: () => void) => {
 const readCollapsed = () => localStorage.getItem(STORAGE_KEY) === "1";
 
 /** Staff navigation: navy rail that collapses to icons. State lives in localStorage; "[" toggles it. */
-export function Sidebar({ user, counts }: { user: AppUser; counts: { queue?: number; review?: number } }) {
+export function Sidebar({
+  user,
+  counts,
+  inDrawer = false,
+}: {
+  user: AppUser;
+  counts: { queue?: number; review?: number };
+  /** Inside the phone menu: always expanded, no collapse control. */
+  inDrawer?: boolean;
+}) {
   const pathname = usePathname();
-  const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
+  const stored = useSyncExternalStore(subscribe, readCollapsed, () => false);
+  const collapsed = !inDrawer && stored;
 
   const toggle = useCallback(() => {
     localStorage.setItem(STORAGE_KEY, readCollapsed() ? "0" : "1");
@@ -48,6 +58,7 @@ export function Sidebar({ user, counts }: { user: AppUser; counts: { queue?: num
   }, []);
 
   useEffect(() => {
+    if (inDrawer) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.key !== "[" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -56,7 +67,7 @@ export function Sidebar({ user, counts }: { user: AppUser; counts: { queue?: num
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  }, [toggle, inDrawer]);
 
   const work: Item[] = [
     { href: "/staff", label: "Overview", icon: House },
@@ -113,9 +124,9 @@ export function Sidebar({ user, counts }: { user: AppUser; counts: { queue?: num
 
   return (
     <nav
-      id="side-nav"
+      id={inDrawer ? "drawer-nav" : "side-nav"}
       aria-label="Main"
-      className={`sticky top-0 flex h-screen shrink-0 flex-col overflow-y-auto bg-navy px-3.5 pt-5 pb-4 text-silver-pale transition-[width] duration-200 ${
+      className={`${inDrawer ? "h-full" : "sticky top-0 h-screen"} flex shrink-0 flex-col overflow-y-auto bg-navy px-3.5 pt-5 pb-4 text-silver-pale transition-[width] duration-200 ${
         collapsed ? "w-[72px]" : "w-64"
       }`}
     >
@@ -157,6 +168,7 @@ export function Sidebar({ user, counts }: { user: AppUser; counts: { queue?: num
         </a>
       </div>
 
+      {!inDrawer && (
       <button
         type="button"
         onClick={toggle}
@@ -171,6 +183,7 @@ export function Sidebar({ user, counts }: { user: AppUser; counts: { queue?: num
         <PanelLeft aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
         {!collapsed && <span>Collapse menu</span>}
       </button>
+      )}
     </nav>
   );
 }
