@@ -49,3 +49,30 @@ body {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* Status tags: dot plus words in a status pair (docs/DESIGN.md "Tags") */
+@layer components {
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .tag-red { color: var(--color-red); background: var(--color-red-bg); }
+  .tag-amber { color: var(--color-amber); background: var(--color-amber-bg); }
+  .tag-amber::before { background: var(--color-amber-dot); }
+  .tag-green { color: var(--color-green); background: var(--color-green-bg); }
+  .tag-grey { color: var(--color-grey); background: var(--color-grey-bg); }
+}
