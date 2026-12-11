@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { StudentHeader } from "@/components/shell/StudentHeader";
-import { Avatar } from "@/components/ui/Avatar";
 import type { ProfileInput } from "@/domain/student/profile";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
+import { bucket } from "@/server/documents/storage";
+import { profilePhotoUrl } from "@/server/student/photo";
 import { getProfile, listCountries } from "@/server/student/profile";
 import { DeleteAccount } from "./delete-account";
+import { PhotoPicker } from "./photo-picker";
 import { ProfileForm } from "./profile-form";
 
 export const metadata = { title: "Your profile" };
@@ -13,6 +15,7 @@ export const metadata = { title: "Your profile" };
 async function Profile() {
   const user = await requireRole("student");
   const [profile, countries] = await Promise.all([getProfile(user.id, exec), listCountries(exec)]);
+  const photo = profile ? await profilePhotoUrl(profile.id, { exec, storage: bucket }) : null;
   const initial: ProfileInput = profile
     ? {
         fullName: profile.fullName,
@@ -34,14 +37,7 @@ async function Profile() {
     <>
       <StudentHeader user={user} title={profile ? "Your profile" : "Fill in your profile"} />
       <div className="mx-auto mt-5 grid max-w-xl gap-4 px-4">
-        <section aria-label="Profile photo" className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5">
-          <Avatar name={initial.fullName || user.name} size="lg" />
-          <div className="min-w-0">
-            <p className="truncate font-display text-lg text-ink">{initial.fullName || "Your name"}</p>
-            <p className="truncate text-sm text-ink-2">{user.email}</p>
-            <p className="mt-1 text-sm text-muted">Profile photos are coming soon.</p>
-          </div>
-        </section>
+        <PhotoPicker name={initial.fullName ?? ""} email={user.email} src={photo} hasProfile={Boolean(profile)} />
         <ProfileForm countries={countries} initial={initial} email={user.email} isNew={!profile} />
         <DeleteAccount />
       </div>
