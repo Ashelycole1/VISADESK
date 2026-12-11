@@ -17,12 +17,12 @@ export default function Page() {
         const profile = await getProfile(user.id, exec);
         if (!profile) {
           return (
-            <section className="rounded-2xl border border-line bg-white p-5">
+            <section className="rounded-2xl border border-line bg-white p-5 lg:max-w-2xl lg:p-8">
               <h2 className="font-display text-lg text-ink">Fill in your profile first</h2>
               <p className="mt-1.5 text-ink-2">
                 Your document list depends on whether you are a new or continuing student, so the office needs your profile first.
               </p>
-              <Link href="/student/profile" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-navy font-medium text-white hover:bg-navy-hover">
+              <Link href="/student/profile" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-navy font-medium text-white hover:bg-navy-hover lg:mt-6 lg:inline-flex lg:px-8">
                 Fill in my profile
               </Link>
             </section>
@@ -33,8 +33,9 @@ export default function Page() {
         // Only the next photo to send gets the solid button; retakes always do.
         const next = items.find((i) => i.state === "missing");
         return (
-          <section aria-labelledby="docs-h" className="rounded-2xl border border-line bg-white">
-            <div className="border-b border-line px-5 py-4">
+          <section aria-labelledby="docs-h" className="rounded-2xl border border-line bg-white lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
+            <div className="border-b border-line px-5 py-4 lg:border-r lg:border-b-0 lg:p-7">
+              <div className="lg:sticky lg:top-8">
               <h2 id="docs-h" className="font-display text-lg text-ink">
                 Your photos
               </h2>
@@ -49,10 +50,15 @@ export default function Page() {
               >
                 <div className="h-full rounded-full bg-navy" style={{ width: `${(p.sent / p.total) * 100}%` }} />
               </div>
+              <p className="mt-6 hidden text-sm leading-6 text-ink-2 lg:block">
+                Lay each original flat on a dark surface in daylight, with all four corners in the picture and no flash glare. Photocopies
+                are not accepted.
+              </p>
+              </div>
             </div>
             <ul>
               {items.map((item) => (
-                <li key={`${item.docType}-${item.page}`} className="flex items-start gap-3.5 border-b border-line px-5 py-4 last:border-b-0">
+                <li key={`${item.docType}-${item.page}`} className="flex items-start gap-3.5 border-b border-line px-5 py-4 last:border-b-0 lg:items-center lg:gap-6 lg:px-7 lg:py-5">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-ink">{slotName(item)}</p>
                     <Detail item={item} />
