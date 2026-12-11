@@ -81,6 +81,9 @@ test("reject with a chosen reason, then move to the next photo with an undo", as
   expect(screen.getByRole("button", { name: "No stamp" }).getAttribute("aria-pressed")).toBe("true");
   await user.type(screen.getByLabelText("Note to the student (optional)"), "Stamp is missing");
   await user.click(screen.getByRole("button", { name: "Reject with reason" }));
+  expect(decideAction).not.toHaveBeenCalled();
+  expect(screen.getByRole("alertdialog").textContent).toContain("Stamp is missing");
+  await user.click(screen.getByRole("button", { name: "Yes, send it back" }));
   expect(decideAction).toHaveBeenCalledWith("d1", { decision: "reject", reasons: ["no_stamp"], note: "Stamp is missing" });
   expect(await screen.findByText("Rejected. The student is told what to fix.")).toBeTruthy();
   expect(push).toHaveBeenCalledWith("/staff/review?id=d2");

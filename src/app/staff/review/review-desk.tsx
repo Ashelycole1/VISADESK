@@ -2,7 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Columns2, ImageIcon, Maximize, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
-import { REJECT_REASONS } from "@/domain/documents/review";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { REJECT_REASONS, rejectionText } from "@/domain/documents/review";
 import { formatBytes } from "@/domain/documents/quality";
 import type { Note, ReviewDetail } from "@/server/documents/review";
 import { addNoteAction, approveAllAction, decideAction, undoAction } from "./actions";
@@ -89,6 +90,7 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState<"reject" | "approveAll" | null>(null);
   const firstChip = useRef<HTMLButtonElement>(null);
   const decidable = canDecide && item.status === "uploaded";
 
@@ -108,10 +110,11 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
       firstChip.current?.focus();
       return;
     }
-    void submit({ decision: "reject", reasons, note: note.trim() });
+    setAsking("reject");
   }
 
   async function approveAll() {
+    setAsking(null);
     setBusy(true);
     const r = await approveAllAction(item.studentId);
     setBusy(false);
@@ -277,7 +280,7 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
               </div>
               <p className="mt-2.5 hidden text-sm text-muted lg:block">Keys: A approve, X reject, J and K next and previous, R rotate.</p>
               {othersForStudent > 0 && (
-                <button type="button" disabled={busy} onClick={approveAll} className="mt-3 h-11 w-full rounded-lg border border-line-2 text-sm font-medium text-ink hover:bg-navy-50 disabled:opacity-50">
+                <button type="button" disabled={busy} onClick={() => setAsking("approveAll")} className="mt-3 h-11 w-full rounded-lg border border-line-2 text-sm font-medium text-ink hover:bg-navy-50 disabled:opacity-50">
                   Approve all {othersForStudent + 1} waiting photos from {item.studentName.split(" ")[0]}
                 </button>
               )}
@@ -291,6 +294,31 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
           <Notes studentId={item.studentId} notes={notes} canAdd={canDecide} />
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={asking === "reject"}
+        title={`Send back ${item.name}?`}
+        body={
+          <>
+            <p>{item.studentName.split(" ")[0]} will be emailed and asked for a new photo. They will read:</p>
+            <p className="mt-2 rounded-lg bg-navy-50 px-3 py-2 text-ink">{rejectionText(reasons, note.trim() || null)}</p>
+          </>
+        }
+        confirmLabel="Yes, send it back"
+        busy={busy}
+        onCancel={() => setAsking(null)}
+        onConfirm={() => (setAsking(null), void submit({ decision: "reject", reasons, note: note.trim() }))}
+      />
+      <ConfirmDialog
+        open={asking === "approveAll"}
+        title={`Approve all ${othersForStudent + 1} photos from ${item.studentName}?`}
+        body="Only do this after looking at each one. The student is emailed if this completes their list."
+        confirmLabel="Approve all"
+        tone="primary"
+        busy={busy}
+        onCancel={() => setAsking(null)}
+        onConfirm={approveAll}
+      />
     </div>
   );
 }
