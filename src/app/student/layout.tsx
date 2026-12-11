@@ -5,7 +5,7 @@ import { requireRole } from "@/server/auth/session";
 async function StudentShell({ children }: { children: React.ReactNode }) {
   await requireRole("student");
   return (
-    <div className="min-h-screen bg-navy-50 pb-24">
+    <div className="min-h-screen bg-navy-50 pb-24 lg:pb-16">
       {children}
       <TabBar />
     </div>

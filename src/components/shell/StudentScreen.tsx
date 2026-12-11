@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import type { AppUser } from "@/server/auth/resolve";
 import { requireRole } from "@/server/auth/session";
 import { StudentHeader } from "./StudentHeader";
+import { STUDENT_PAGE } from "./student-tabs";
 
 async function Screen({ title, render }: { title: string; render: (user: AppUser) => Promise<React.ReactNode> | React.ReactNode }) {
   const user = await requireRole("student");
   return (
     <>
       <StudentHeader user={user} title={title} />
-      <div className="mx-auto mt-5 grid max-w-xl gap-4 px-4">{await render(user)}</div>
+      <div className={`${STUDENT_PAGE} mt-5 grid gap-4 lg:mt-8 lg:gap-6`}>{await render(user)}</div>
     </>
   );
 }

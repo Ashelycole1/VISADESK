@@ -1,26 +1,19 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, LifeBuoy, MessageSquare, Upload } from "lucide-react";
+import { isCurrentTab, STUDENT_TABS } from "./student-tabs";
 
-const TABS = [
-  { href: "/student", label: "Home", icon: House },
-  { href: "/student/documents", label: "Documents", icon: Upload },
-  { href: "/student/messages", label: "Messages", icon: MessageSquare },
-  { href: "/student/help", label: "Help", icon: LifeBuoy },
-];
-
-/** The student's bottom tab bar on phones. */
+/** The student's bottom tab bar on phones and tablets; desktop uses the header (StudentNav). */
 export function TabBar() {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Student"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-1.5 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))]"
+      className="fixed inset-x-0 bottom-0 z-20 border-t lg:hidden border-line bg-white px-1.5 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto grid max-w-xl grid-cols-4">
-        {TABS.map(({ href, label, icon: Icon }) => {
-          const current = href === "/student" ? pathname === "/student" : pathname.startsWith(href);
+        {STUDENT_TABS.map(({ href, label, icon: Icon }) => {
+          const current = isCurrentTab(href, pathname);
           return (
             <Link
               key={href}
