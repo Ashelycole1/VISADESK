@@ -111,17 +111,17 @@ export function Landing() {
 
         <NoticeSection title="The rules" id="rules">
           <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-3">
-            <div>
+            <div className="lg:border-t lg:border-line lg:pt-4">
               <dt className="text-sm text-muted">Pass fee</dt>
               <dd className="mt-1 text-ink">
                 {usd(FEE_USD)} for {months} months
               </dd>
             </div>
-            <div>
+            <div className="lg:border-t lg:border-line lg:pt-4">
               <dt className="text-sm text-muted">No fee</dt>
               <dd className="mt-1 text-ink">{exempt}</dd>
             </div>
-            <div>
+            <div className="lg:border-t lg:border-line lg:pt-4">
               <dt className="text-sm text-muted">Reminders</dt>
               <dd className="mt-1 text-ink">By email, from {firstReminder} days before your pass ends</dd>
             </div>
@@ -129,11 +129,11 @@ export function Landing() {
         </NoticeSection>
 
         <NoticeSection title="How it works" id="steps">
-          <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:gap-x-10 lg:gap-y-8">
             {STEPS.map(([title, body], i) => (
-              <li key={title}>
-                <p className="font-display text-sm font-semibold tabular-nums text-navy">{i + 1}</p>
-                <p className="mt-1 font-medium text-ink">{title}</p>
+              <li key={title} className="lg:grid lg:grid-cols-[2.75rem_1fr] lg:content-start lg:border-t lg:border-line lg:pt-4">
+                <p className="font-display text-sm font-semibold tabular-nums text-navy lg:row-span-2 lg:text-[1.75rem] lg:leading-none lg:font-bold">{i + 1}</p>
+                <p className="mt-1 font-medium text-ink lg:mt-0.5">{title}</p>
                 <p className="mt-1 text-ink-2">{body}</p>
               </li>
             ))}
