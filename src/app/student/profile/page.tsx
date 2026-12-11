@@ -5,6 +5,7 @@ import type { ProfileInput } from "@/domain/student/profile";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
 import { getProfile, listCountries } from "@/server/student/profile";
+import { DeleteAccount } from "./delete-account";
 import { ProfileForm } from "./profile-form";
 
 export const metadata = { title: "Your profile" };
@@ -42,6 +43,7 @@ async function Profile() {
           </div>
         </section>
         <ProfileForm countries={countries} initial={initial} email={user.email} isNew={!profile} />
+        <DeleteAccount />
       </div>
     </>
   );

@@ -4,6 +4,8 @@ import { kampalaToday } from "@/domain/status/rules";
 import { validateProfile, type ProfileField, type ProfileInput } from "@/domain/student/profile";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
+import { bucket } from "@/server/documents/storage";
+import { deleteStudentAccount } from "@/server/student/account";
 import { saveProfile } from "@/server/student/profile";
 
 export type ProfileFormState = { errors: Partial<Record<ProfileField, string>>; values: ProfileInput } | null;
@@ -31,4 +33,12 @@ export async function saveProfileAction(_prev: ProfileFormState, form: FormData)
   const saved = await saveProfile(user, checked.value, exec);
   if (!saved.ok) return { errors: saved.errors, values };
   redirect("/student");
+}
+
+/** Deletes the signed-in student's account and everything the office holds about them, then signs them out. */
+export async function deleteAccountAction(): Promise<{ ok: false; error: string }> {
+  const user = await requireRole("student");
+  const r = await deleteStudentAccount(user, { exec, storage: bucket });
+  if (!r.ok) return r;
+  redirect("/sign-out");
 }
