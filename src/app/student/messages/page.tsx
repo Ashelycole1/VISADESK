@@ -23,7 +23,7 @@ export default function Page() {
         const messages = await studentMessages(user.email, exec);
         if (!messages.length) {
           return (
-            <section aria-label="Messages" className="rounded-2xl border border-line bg-white px-6 py-10 text-center">
+            <section aria-label="Messages" className="rounded-2xl border border-line bg-white px-6 py-10 text-center lg:py-16">
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-navy-50">
                 <MessageSquare aria-hidden="true" className="size-6 text-navy" strokeWidth={1.75} />
               </span>
@@ -37,12 +37,12 @@ export default function Page() {
         }
         return (
           <>
-            <p className="px-1 pt-1 text-sm text-ink-2">
+            <p className="px-1 pt-1 text-sm text-ink-2 lg:px-0 lg:pt-0">
               Everything the office sent you. Each one also went to <span className="break-all">{user.email}</span>.
             </p>
-            <ol aria-label="Messages" className="grid gap-3 pb-6">
+            <ol aria-label="Messages" className="grid gap-3 pb-6 lg:-mt-2 lg:gap-4">
               {messages.map((m) => (
-                <li key={m.id} className="rounded-2xl border border-line bg-white p-4">
+                <li key={m.id} className="rounded-2xl border border-line bg-white p-4 lg:p-6">
                   <div className="flex items-baseline justify-between gap-3">
                     <h2 className="font-medium text-ink">{m.title}</h2>
                     <time dateTime={m.at} className="shrink-0 text-xs text-muted">

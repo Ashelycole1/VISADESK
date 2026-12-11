@@ -69,20 +69,20 @@ export default function Page() {
     <StudentScreen
       title="Get help"
       render={() => (
-        <>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6">
           <section aria-label="Common questions" className="overflow-hidden rounded-2xl border border-line bg-white">
             {QUESTIONS.map(({ q, a }) => (
               <details key={q} className="group border-b border-line last:border-b-0">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-medium text-ink lg:min-h-16 lg:px-7 lg:hover:bg-navy-50 [&::-webkit-details-marker]:hidden">
                   {q}
                   <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" strokeWidth={1.75} />
                 </summary>
-                <p className="px-5 pb-4 text-ink-2">{a}</p>
+                <p className="px-5 pb-4 text-ink-2 lg:max-w-[68ch] lg:px-7 lg:pb-6">{a}</p>
               </details>
             ))}
           </section>
 
-          <section aria-labelledby="contact-h" className="rounded-2xl border border-line bg-white p-5">
+          <section aria-labelledby="contact-h" className="rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-8 lg:p-6">
             <h2 id="contact-h" className="font-display text-lg text-ink">
               Still stuck?
             </h2>
@@ -99,7 +99,7 @@ export default function Page() {
               Or visit the Dean of Students office on campus during working hours.
             </p>
           </section>
-        </>
+        </div>
       )}
     />
   );
