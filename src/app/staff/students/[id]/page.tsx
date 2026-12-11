@@ -11,6 +11,8 @@ import { rejectionText } from "@/domain/documents/review";
 import { kampalaToday, passStatus } from "@/domain/status/rules";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
+import { bucket } from "@/server/documents/storage";
+import { profilePhotoUrl } from "@/server/student/photo";
 import { studentDetail } from "@/server/students/workspace";
 import { CasePanel, PassPanel } from "./panels";
 
@@ -32,6 +34,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireRole("officer", "admin", "auditor");
   const s = await studentDetail(exec, (await params).id);
   if (!s) notFound();
+  const photo = await profilePhotoUrl(s.id, { exec, storage: bucket });
   const canAct = user.role !== "auditor";
   const status = passStatus(s.expiry, kampalaToday());
   const card = "rounded-xl border border-line p-5";
@@ -44,7 +47,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         Triage queue
       </Link>
       <div className="mt-2 flex items-center gap-4">
-        <Avatar name={s.name} />
+        <Avatar name={s.name} src={photo} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-[26px] leading-8 text-ink">{s.name}</h1>
