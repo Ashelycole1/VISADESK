@@ -11,6 +11,7 @@ test.each([
   [{ action: "staff.active", meta: { from: false, to: true } }, "Switched an account on"],
   [{ action: "student.verify", meta: null }, "Confirmed a student"],
   [{ action: "student.profile", meta: { linked: false } }, "Saved their student profile"],
+  [{ action: "student.account_delete", meta: { photos: 3 } }, "Deleted their own account and 3 photos"],
   [{ action: "test.live", meta: null }, "Automated system check"],
   [{ action: "document.upload", meta: { docType: "student_id", page: 1, version: 2 } }, "Sent a document photo (version 2)"],
   [{ action: "document.view", meta: null }, "Opened a document photo"],

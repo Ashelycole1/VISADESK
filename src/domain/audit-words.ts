@@ -18,6 +18,8 @@ export function describeAudit(e: { action: string; meta: Record<string, unknown>
       return "Confirmed a student";
     case "student.profile":
       return "Saved their student profile";
+    case "student.account_delete":
+      return `Deleted their own account${m.photos ? ` and ${m.photos} ${m.photos === 1 ? "photo" : "photos"}` : ""}`;
     case "test.live":
       return "Automated system check";
     case "document.upload":
