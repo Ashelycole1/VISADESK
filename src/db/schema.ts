@@ -63,6 +63,7 @@ export const students = pgTable("students", {
   leftOn: date("left_on"),
   purgeAfter: date("purge_after"),
   consentAt: ts("consent_at"),
+  photoKey: text("photo_key"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
