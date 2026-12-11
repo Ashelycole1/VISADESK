@@ -42,6 +42,10 @@ const item = {
   total: 8,
   isContinuing: true,
   status: "uploaded",
+  reviewedBy: null,
+  reviewedAt: null,
+  rejectReasons: null,
+  rejectNote: null,
   waiting: "Waiting 3 days",
 };
 const props = {
@@ -136,4 +140,22 @@ test("the undo offer survives reviewing the last photo", async () => {
   rerender(<ReviewDesk desk={null} />);
   expect(screen.getByText("No photos waiting")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
+});
+
+test("a photo reviewed earlier still opens, with who sent it back and why", () => {
+  render(
+    <ReviewDesk
+      desk={{
+        ...props,
+        position: null,
+        total: 0,
+        item: { ...item, status: "rejected", reviewedBy: "Grace Akello", reviewedAt: "2026-12-08T09:30:00Z", rejectReasons: ["blurry"], rejectNote: null },
+      }}
+    />,
+  );
+  expect(screen.getByRole("img", { name: /Proof of Registration/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  expect(screen.getByText("Sent back")).toBeTruthy();
+  expect(screen.getByText(/Decided by Grace Akello/)).toBeTruthy();
+  expect(screen.getByText(/The student was told:/).textContent?.toLowerCase()).toContain("blurry");
 });

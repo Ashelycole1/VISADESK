@@ -17,7 +17,7 @@ type Props = {
   total: number;
   prevId: string | null;
   nextId: string | null;
-  firstId: string;
+  firstId: string | null;
   othersForStudent: number;
   canDecide: boolean;
 };
@@ -160,7 +160,20 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
     <div className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-ink-2">
-          {position ? `${total} ${total === 1 ? "photo" : "photos"} waiting, oldest first. Compare each with the rule for that document, then approve or reject.` : "This photo is already reviewed."}
+          {position ? (
+            `${total} ${total === 1 ? "photo" : "photos"} waiting, oldest first. Compare each with the rule for that document, then approve or reject.`
+          ) : (
+            <>
+              {item.status === "uploaded" ? "This photo is waiting for review." : "You are looking at a photo that is already reviewed."}{" "}
+              {total > 0 ? (
+                <a href={href(null)} className="font-medium text-navy underline underline-offset-4">
+                  {`Back to the ${total} waiting`}
+                </a>
+              ) : (
+                "Nothing else is waiting."
+              )}
+            </>
+          )}
         </p>
         <div className="flex items-center gap-1">
           {position && <span className="mr-2 text-sm text-muted">{`${position} of ${total}`}</span>}
@@ -286,9 +299,7 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
               )}
             </div>
           ) : (
-            <p className="rounded-xl bg-navy-50 p-4 text-sm text-ink-2">
-              {canDecide ? "This photo is already reviewed." : "Auditors can look at photos but not approve or reject them."}
-            </p>
+            <Decided item={item} canDecide={canDecide} />
           )}
 
           <Notes studentId={item.studentId} notes={notes} canAdd={canDecide} />
@@ -319,6 +330,33 @@ function Desk({ item, url, previousUrl, notes, position, total, prevId, nextId, 
         onCancel={() => setAsking(null)}
         onConfirm={approveAll}
       />
+    </div>
+  );
+}
+
+const DECIDED: Record<string, { tag: string; label: string }> = {
+  approved: { tag: "tag-green", label: "Approved" },
+  rejected: { tag: "tag-red", label: "Sent back" },
+  superseded: { tag: "tag-grey", label: "Replaced by a newer photo" },
+};
+
+/** What was decided about a photo that is no longer waiting, and by whom. */
+function Decided({ item, canDecide }: { item: Props["item"]; canDecide: boolean }) {
+  const d = DECIDED[item.status];
+  if (!d) {
+    return <p className="rounded-xl bg-navy-50 p-4 text-sm text-ink-2">Auditors can look at photos but not approve or reject them.</p>;
+  }
+  const reasons = item.rejectReasons?.length ? rejectionText(item.rejectReasons, item.rejectNote) : null;
+  return (
+    <div className="grid gap-2 rounded-xl bg-navy-50 p-4 text-sm text-ink-2">
+      <span className={`tag ${d.tag} w-fit`}>{d.label}</span>
+      {item.reviewedAt && (
+        <p>
+          {item.status === "superseded" ? (reasons ? "Sent back" : "Approved") : "Decided"} by {item.reviewedBy ?? "a staff member"}, {at.format(new Date(item.reviewedAt))}.
+        </p>
+      )}
+      {reasons && <p className="text-ink">The student was told: {reasons}</p>}
+      {!canDecide && <p>Auditors can look at photos but not approve or reject them.</p>}
     </div>
   );
 }
