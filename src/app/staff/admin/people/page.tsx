@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmDialog";
 import { Suspense } from "react";
 import { listStaff, type StaffMember } from "@/server/admin/staff";
 import { requireRole } from "@/server/auth/session";
@@ -55,9 +56,20 @@ function MobileRow({ p, self }: { p: StaffMember; self: boolean }) {
           <form action={setActiveAction}>
             <input type="hidden" name="userId" value={p.id} />
             <input type="hidden" name="active" value={String(!p.isActive)} />
-            <button type="submit" className={`${small} h-11 w-full`}>
-              {p.isActive ? "Switch off" : "Switch on"}
-            </button>
+            {p.isActive ? (
+              <ConfirmButton
+                title={`Switch off ${p.name}?`}
+                body="They are signed out and cannot sign in until an admin switches them back on. Nothing they did is lost."
+                confirmLabel="Switch off"
+                className={`${small} h-11 w-full`}
+              >
+                Switch off
+              </ConfirmButton>
+            ) : (
+              <button type="submit" className={`${small} h-11 w-full`}>
+                Switch on
+              </button>
+            )}
           </form>
         </div>
       )}
@@ -129,9 +141,20 @@ async function People() {
                       <form action={setActiveAction}>
                         <input type="hidden" name="userId" value={p.id} />
                         <input type="hidden" name="active" value={String(!p.isActive)} />
-                        <button type="submit" className={small}>
-                          {p.isActive ? "Switch off" : "Switch on"}
-                        </button>
+                        {p.isActive ? (
+                          <ConfirmButton
+                            title={`Switch off ${p.name}?`}
+                            body="They are signed out and cannot sign in until an admin switches them back on. Nothing they did is lost."
+                            confirmLabel="Switch off"
+                            className={small}
+                          >
+                            Switch off
+                          </ConfirmButton>
+                        ) : (
+                          <button type="submit" className={small}>
+                            Switch on
+                          </button>
+                        )}
                       </form>
                     )}
                   </td>

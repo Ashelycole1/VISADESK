@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmDialog";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PeopleTabs } from "@/components/staff/PeopleTabs";
@@ -24,15 +25,28 @@ function Facts({ a }: { a: Account }) {
   );
 }
 
+const cls = "h-9 rounded-lg border border-line-2 bg-white px-3 text-sm text-ink hover:bg-navy-50";
+
 function Switch({ a, self }: { a: Account; self: boolean }) {
   if (self) return null;
   return (
     <form action={setActiveAction}>
       <input type="hidden" name="userId" value={a.id} />
       <input type="hidden" name="active" value={String(!a.isActive)} />
-      <button type="submit" className="h-9 rounded-lg border border-line-2 bg-white px-3 text-sm text-ink hover:bg-navy-50">
-        {a.isActive ? "Switch off" : "Switch on"}
-      </button>
+      {a.isActive ? (
+        <ConfirmButton
+          title={`Switch off ${a.name}?`}
+          body="They cannot sign in until an admin switches them back on. Their records are kept."
+          confirmLabel="Switch off"
+          className={cls}
+        >
+          Switch off
+        </ConfirmButton>
+      ) : (
+        <button type="submit" className={cls}>
+          Switch on
+        </button>
+      )}
     </form>
   );
 }
