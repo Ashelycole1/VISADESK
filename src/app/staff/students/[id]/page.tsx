@@ -84,14 +84,16 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
                     <span className="block text-ink">{slotName(d)}</span>
                     {d.state === "rejected" && d.latest && <span className="block text-red">{rejectionText(d.latest.rejectReasons ?? [], d.latest.rejectNote)}</span>}
                   </span>
-                  {d.latest && d.state === "uploaded" ? (
-                    <Link href={`/staff/review?id=${d.latest.id}`} className="tag tag-blue hover:underline">
-                      Waiting for review
+                  {d.latest ? (
+                    // Every photo sent stays viewable, before and after review.
+                    <Link
+                      href={`/staff/review?id=${d.latest.id}`}
+                      className={`tag hover:underline ${d.state === "approved" ? "tag-green" : d.state === "rejected" ? "tag-red" : "tag-blue"}`}
+                    >
+                      {d.state === "approved" ? "Approved, view" : d.state === "rejected" ? "Sent back, view" : "Waiting for review"}
                     </Link>
                   ) : (
-                    <span className={`tag ${d.state === "approved" ? "tag-green" : d.state === "rejected" ? "tag-red" : "tag-grey"}`}>
-                      {d.state === "approved" ? "Approved" : d.state === "rejected" ? "Sent back" : "Not sent"}
-                    </span>
+                    <span className="tag tag-grey">Not sent</span>
                   )}
                 </li>
               ))}
