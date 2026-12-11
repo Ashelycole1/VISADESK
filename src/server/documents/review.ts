@@ -61,6 +61,11 @@ export type ReviewDetail = QueueItem & {
   total: number;
   isContinuing: boolean;
   status: string;
+  /** Who decided and when, once a photo is reviewed; kept so staff can look back at it later. */
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  rejectReasons: string[] | null;
+  rejectNote: string | null;
 };
 
 /** One photo with what the viewer needs: the rule, the previous version, the student's progress (FR-23). */
@@ -69,10 +74,12 @@ export async function reviewDetail(id: string, exec: Exec): Promise<ReviewDetail
   const r = (
     await exec(
       `SELECT d.id, d.doc_type, d.page, d.version, d.status, d.width, d.height, d.size_bytes, d.uploaded_at,
+              d.reviewed_at, d.reject_reasons, d.reject_note, u.name AS reviewer,
               s.id AS student_id, s.full_name, s.student_number, s.is_continuing, c.name AS country,
               (SELECT p.id FROM documents p WHERE p.student_id = d.student_id AND p.doc_type = d.doc_type AND p.page = d.page
                   AND p.version < d.version ORDER BY p.version DESC LIMIT 1) AS previous_id
          FROM documents d JOIN students s ON s.id = d.student_id JOIN countries c ON c.code = s.nationality_code
+         LEFT JOIN users u ON u.id = d.reviewed_by
         WHERE d.id = $1`,
       [id],
     )
@@ -97,7 +104,49 @@ export async function reviewDetail(id: string, exec: Exec): Promise<ReviewDetail
     total: p.total,
     isContinuing: Boolean(r.is_continuing),
     status: String(r.status),
+    reviewedBy: r.reviewer == null ? null : String(r.reviewer),
+    reviewedAt: r.reviewed_at == null ? null : new Date(r.reviewed_at as string).toISOString(),
+    rejectReasons: (r.reject_reasons as string[] | null) ?? null,
+    rejectNote: (r.reject_note as string | null) ?? null,
   };
+}
+
+export type ReviewedItem = QueueItem & {
+  decision: "approved" | "rejected";
+  /** False once the student has sent a newer version of the same page. */
+  isLatest: boolean;
+  reviewedBy: string | null;
+  reviewedAt: string;
+};
+
+/** Photos already decided, newest decision first, so staff can open any of them again later. */
+export async function recentlyReviewed(exec: Exec, limit = 30): Promise<ReviewedItem[]> {
+  const { rows } = await exec(
+    `SELECT d.id, d.doc_type, d.page, d.uploaded_at, d.reviewed_at, d.status, d.reject_reasons IS NOT NULL AS was_rejected,
+            NOT EXISTS (SELECT 1 FROM documents n WHERE n.student_id = d.student_id AND n.doc_type = d.doc_type
+                           AND n.page = d.page AND n.version > d.version) AS is_latest,
+            u.name AS reviewer, s.id AS student_id, s.full_name, s.student_number, c.name AS country
+       FROM documents d JOIN students s ON s.id = d.student_id JOIN countries c ON c.code = s.nationality_code
+       LEFT JOIN users u ON u.id = d.reviewed_by
+      WHERE d.reviewed_at IS NOT NULL
+      ORDER BY d.reviewed_at DESC, d.id
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    name: nameOf(String(r.doc_type), Number(r.page)),
+    studentId: String(r.student_id),
+    studentName: String(r.full_name),
+    studentNumber: String(r.student_number),
+    country: String(r.country),
+    uploadedAt: new Date(r.uploaded_at as string).toISOString(),
+    // A superseded photo keeps its reasons: if it has them, it was sent back.
+    decision: r.status === "rejected" || (r.status === "superseded" && r.was_rejected) ? "rejected" : "approved",
+    isLatest: Boolean(r.is_latest),
+    reviewedBy: r.reviewer == null ? null : String(r.reviewer),
+    reviewedAt: new Date(r.reviewed_at as string).toISOString(),
+  }));
 }
 
 async function student(exec: Exec, studentId: string) {
