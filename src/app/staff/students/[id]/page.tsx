@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronLeft } from "lucide-react";
 import { StatusTag } from "@/components/status/StatusTag";
+import { Avatar } from "@/components/ui/Avatar";
 import { describeAudit } from "@/domain/audit-words";
 import { caseLabel, reminderStatus } from "@/domain/cases/rules";
 import { slotName } from "@/domain/documents/checklist";
@@ -42,14 +43,19 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
         <ChevronLeft aria-hidden="true" className="size-4" />
         Triage queue
       </Link>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-[26px] leading-8 text-ink">{s.name}</h1>
-        <StatusTag status={status} />
-        {s.case && <span className="tag tag-blue">{caseLabel(s.case.status)}</span>}
+      <div className="mt-2 flex items-center gap-4">
+        <Avatar name={s.name} />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-[26px] leading-8 text-ink">{s.name}</h1>
+            <StatusTag status={status} />
+            {s.case && <span className="tag tag-blue">{caseLabel(s.case.status)}</span>}
+          </div>
+          <p className="mt-1 text-ink-2">
+            {s.country}, {s.number}, {s.isContinuing ? "continuing" : "new"} student{s.feeExempt ? ". No pass fee (East African Community)" : ""}
+          </p>
+        </div>
       </div>
-      <p className="mt-1 text-ink-2">
-        {s.country}, {s.number}, {s.isContinuing ? "continuing" : "new"} student{s.feeExempt ? ". No pass fee (East African Community)" : ""}
-      </p>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid content-start gap-5">

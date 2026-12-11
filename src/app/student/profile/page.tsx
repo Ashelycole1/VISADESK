@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { StudentHeader } from "@/components/shell/StudentHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import type { ProfileInput } from "@/domain/student/profile";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
@@ -31,7 +32,15 @@ async function Profile() {
   return (
     <>
       <StudentHeader user={user} title={profile ? "Your profile" : "Fill in your profile"} />
-      <div className="mx-auto mt-5 max-w-xl px-4">
+      <div className="mx-auto mt-5 grid max-w-xl gap-4 px-4">
+        <section aria-label="Profile photo" className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5">
+          <Avatar name={initial.fullName || user.name} size="lg" />
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg text-ink">{initial.fullName || "Your name"}</p>
+            <p className="truncate text-sm text-ink-2">{user.email}</p>
+            <p className="mt-1 text-sm text-muted">Profile photos are coming soon.</p>
+          </div>
+        </section>
         <ProfileForm countries={countries} initial={initial} email={user.email} isNew={!profile} />
       </div>
     </>
