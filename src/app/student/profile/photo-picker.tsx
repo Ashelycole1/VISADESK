@@ -58,7 +58,7 @@ export function PhotoPicker({ name, email, src, hasProfile }: { name: string; em
 
   const button = "h-10 rounded-lg border border-line-2 px-3.5 text-sm font-medium text-ink hover:bg-navy-50 disabled:opacity-60";
   return (
-    <section aria-label="Profile photo" className="rounded-2xl border border-line bg-white p-5">
+    <section aria-label="Profile photo" className="rounded-2xl border border-line bg-white p-5 lg:p-6">
       <div className="flex items-center gap-4">
         <div className="relative">
           <Avatar name={name || "you"} src={src} size="lg" />

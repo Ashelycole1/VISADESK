@@ -9,7 +9,7 @@ export function DeleteAccount() {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <section aria-labelledby="delete-h" className="rounded-2xl border border-red/30 bg-white p-5">
+    <section aria-labelledby="delete-h" className="rounded-2xl border border-red/30 bg-white p-5 lg:p-7">
       <h2 id="delete-h" className="font-display text-lg text-ink">
         Delete your account
       </h2>
@@ -34,7 +34,7 @@ export function DeleteAccount() {
             if (r && !r.ok) setError(r.error);
           })
         }
-        className="mt-4 h-12 w-full rounded-xl border border-red font-medium text-red hover:bg-red-bg disabled:opacity-60"
+        className="mt-4 h-12 w-full rounded-xl border border-red font-medium text-red hover:bg-red-bg disabled:opacity-60 lg:w-auto lg:px-8"
       >
         {pending ? "Deleting…" : "Delete my account"}
       </ConfirmButton>

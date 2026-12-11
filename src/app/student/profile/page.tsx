@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { StudentHeader } from "@/components/shell/StudentHeader";
+import { STUDENT_PAGE } from "@/components/shell/student-tabs";
 import type { ProfileInput } from "@/domain/student/profile";
 import { requireRole } from "@/server/auth/session";
 import { exec } from "@/server/db-exec";
@@ -36,10 +37,16 @@ async function Profile() {
   return (
     <>
       <StudentHeader user={user} title={profile ? "Your profile" : "Fill in your profile"} />
-      <div className="mx-auto mt-5 grid max-w-xl gap-4 px-4">
-        <PhotoPicker name={initial.fullName ?? ""} email={user.email} src={photo} hasProfile={Boolean(profile)} />
-        <ProfileForm countries={countries} initial={initial} email={user.email} isNew={!profile} />
-        <DeleteAccount />
+      <div className={`${STUDENT_PAGE} mt-5 grid gap-4 lg:mt-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:gap-y-6`}>
+        <div className="lg:sticky lg:top-8 lg:row-span-2">
+          <PhotoPicker name={initial.fullName ?? ""} email={user.email} src={photo} hasProfile={Boolean(profile)} />
+        </div>
+        <div className="lg:col-start-2">
+          <ProfileForm countries={countries} initial={initial} email={user.email} isNew={!profile} />
+        </div>
+        <div className="lg:col-start-2">
+          <DeleteAccount />
+        </div>
       </div>
     </>
   );

@@ -13,8 +13,11 @@ function Field({
   hint,
   errors,
   values,
+  wide,
   ...rest
 }: {
+  /** Takes the full row in the two-column desktop form. */
+  wide?: boolean;
   name: ProfileField;
   label: string;
   hint?: string;
@@ -23,7 +26,7 @@ function Field({
 } & React.InputHTMLAttributes<HTMLInputElement>) {
   const error = errors[name];
   return (
-    <div>
+    <div className={wide ? "lg:col-span-2" : undefined}>
       <label htmlFor={name} className="block text-sm font-medium text-ink">
         {label}
       </label>
@@ -52,8 +55,8 @@ function Field({
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="grid gap-4 rounded-2xl border border-line bg-white p-5">
-      <legend className="float-left mb-1 font-display text-lg text-ink">{title}</legend>
+    <fieldset className="grid gap-4 rounded-2xl border border-line bg-white p-5 lg:grid-cols-2 lg:gap-x-5 lg:gap-y-5 lg:p-7">
+      <legend className="float-left mb-1 font-display text-lg text-ink lg:col-span-2">{title}</legend>
       {children}
     </fieldset>
   );
@@ -75,7 +78,7 @@ export function ProfileForm({ countries, initial, email, isNew }: { countries: C
       )}
 
       <Group title="About you">
-        <Field name="fullName" label="Full name" hint="Exactly as it appears in your passport." autoComplete="name" {...f} />
+        <Field name="fullName" label="Full name" hint="Exactly as it appears in your passport." autoComplete="name" wide {...f} />
         <CountryCombobox countries={countries} name="nationalityCode" label="Nationality" defaultCode={values.nationalityCode} error={errors.nationalityCode} />
         <Field name="phone" label="Phone number" hint="With the country code, for example +256 772 123456." type="tel" autoComplete="tel" inputMode="tel" {...f} />
         <div>
@@ -87,8 +90,8 @@ export function ProfileForm({ countries, initial, email, isNew }: { countries: C
       <Group title="Your studies">
         <Field name="studentNumber" label="Student number" hint="As on your student ID card." autoCapitalize="characters" {...f} />
         <Field name="faculty" label="Faculty" {...f} />
-        <Field name="programme" label="Programme" hint="For example BSc Software Engineering." {...f} />
-        <div className="grid grid-cols-2 gap-4">
+        <Field name="programme" label="Programme" hint="For example BSc Software Engineering." wide {...f} />
+        <div className="grid grid-cols-2 gap-4 lg:col-span-2 lg:gap-5">
           <div>
             <label htmlFor="yearOfStudy" className="block text-sm font-medium text-ink">
               Year of study
@@ -111,7 +114,7 @@ export function ProfileForm({ countries, initial, email, isNew }: { countries: C
           </div>
           <Field name="intake" label="Intake" placeholder="Aug 2025" {...f} />
         </div>
-        <fieldset>
+        <fieldset className="lg:col-span-2">
           <legend className="text-sm font-medium text-ink">Are you a new or continuing student?</legend>
           <div className="mt-2 grid grid-cols-2 gap-3">
             {[
@@ -132,7 +135,7 @@ export function ProfileForm({ countries, initial, email, isNew }: { countries: C
         <Field name="passportExpiry" label="Passport expiry date" type="date" hint="Immigration wants at least six months left after your pass ends." {...f} />
       </Group>
 
-      <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="rounded-2xl border border-line bg-white p-5 lg:p-7">
         <label className="flex gap-3 text-ink-2">
           <input
             type="checkbox"
@@ -152,7 +155,7 @@ export function ProfileForm({ countries, initial, email, isNew }: { countries: C
       <button
         type="submit"
         disabled={pending}
-        className="h-12 rounded-xl bg-navy font-medium text-white hover:bg-navy-hover disabled:opacity-60"
+        className="h-12 rounded-xl bg-navy font-medium text-white hover:bg-navy-hover disabled:opacity-60 lg:justify-self-end lg:px-10"
       >
         {pending ? "Saving…" : "Save my profile"}
       </button>
