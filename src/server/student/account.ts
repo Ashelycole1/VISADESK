@@ -14,10 +14,11 @@ type Deps = { exec: Exec; storage: Pick<Storage, "delete"> };
 export async function deleteStudentAccount(user: AppUser, { exec, storage }: Deps): Promise<{ ok: true } | { ok: false; error: string }> {
   if (user.role !== "student") return { ok: false, error: "Only students can delete their own account here." };
 
-  const student = (await exec("SELECT id, email::text AS email FROM students WHERE user_id = $1", [user.id])).rows[0];
+  const student = (await exec("SELECT id, email::text AS email, photo_key FROM students WHERE user_id = $1", [user.id])).rows[0];
   let photos: string[] = [];
   if (student) {
     photos = (await exec("SELECT storage_key FROM documents WHERE student_id = $1", [student.id])).rows.map((r) => String(r.storage_key));
+    if (student.photo_key) photos.push(String(student.photo_key));
     await exec("DELETE FROM email_outbox WHERE status = 'queued' AND to_email = $1", [student.email]);
     await exec("DELETE FROM students WHERE id = $1", [student.id]);
   }
