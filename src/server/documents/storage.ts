@@ -12,8 +12,11 @@ function s3(): S3Client {
   return client;
 }
 
-/** The private "documents" bucket on this branch. */
-export const bucket: Storage = {
+/** The private "documents" bucket on this branch. `put` is for files the server writes itself. */
+export const bucket: Storage & { put(key: string, body: Uint8Array, contentType: string): Promise<void> } = {
+  async put(key, body, contentType) {
+    await s3().send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: body, ContentType: contentType }));
+  },
   presignPut: (key, o) =>
     getSignedUrl(s3(), new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: o.contentType, ContentLength: o.contentLength }), {
       expiresIn: o.expiresIn,
