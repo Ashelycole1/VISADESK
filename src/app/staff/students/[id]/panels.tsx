@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { ConfirmButton } from "@/components/ui/ConfirmDialog";
 import { caseLabel } from "@/domain/cases/rules";
 import { kampalaToday } from "@/domain/status/rules";
 import type { OpenCase } from "@/server/cases/cases";
@@ -274,9 +275,15 @@ export function CasePanel({
               <option>Cancelled</option>
             </select>
           </label>
-          <button type="submit" disabled={pending} className={secondary}>
+          <ConfirmButton
+            disabled={pending}
+            className={secondary}
+            title="Close this renewal?"
+            body="It stops here and leaves the to-do lists. To start again later, the office opens a new renewal."
+            confirmLabel="Close renewal"
+          >
             Close renewal
-          </button>
+          </ConfirmButton>
           <button type="button" onClick={() => setStep("none")} className="h-10 px-3 text-sm font-medium text-navy">
             Keep it open
           </button>
